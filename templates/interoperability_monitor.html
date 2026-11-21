@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Interoperability Telemetry & Gateway Monitor – OneGov Platform{% endblock %}
+
+{% block layout %}
+<div class="app-container">
+    {% include 'includes/sidebar_admin.html' %}
+
+    <main class="app-main-content">
+        <!-- Header -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-3 border-bottom">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="badge bg-success" style="font-size: 0.7rem;">TELEMETRY ACTIVE</span>
+                    <span class="text-muted small">National Data Exchange Layer (NDAP / API Setu Simulation)</span>
+                </div>
+                <h2 class="fw-bold text-dark mb-0">Integration Monitoring Dashboard</h2>
+                <div class="small text-muted mt-1">
+                    Simulated API communications, cross-department data sharing transactions, and gateway health status.
+                </div>
+            </div>
+            <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary btn-sm fw-semibold">
+                <i class="fa-solid fa-arrow-left me-1"></i> Return to Admin Command
+            </a>
+        </div>
+
+        <!-- Telemetry KPIs -->
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl-3">
+                <div class="kpi-card kpi-approved">
+                    <div>
+                        <div class="kpi-val text-success">{{ success_rate }}%</div>
+                        <div class="kpi-label">Interoperability Health</div>
+                        <small class="text-muted" style="font-size: 0.72rem;">Zero gateway dropouts</small>
+                    </div>
+                    <div class="kpi-icon-wrap">
+                        <i class="fa-solid fa-heart-pulse"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-xl-3">
+                <div class="kpi-card kpi-info">
+                    <div>
+                        <div class="kpi-val text-primary">112 ms</div>
+                        <div class="kpi-label">Avg. API Latency</div>
+                        <small class="text-muted" style="font-size: 0.72rem;">Central gateway roundtrip</small>
+                    </div>
+                    <div class="kpi-icon-wrap">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-xl-3">
+                <div class="kpi-card kpi-total">
+                    <div>
+                        <div class="kpi-val">{{ total_logs }}</div>
+                        <div class="kpi-label">Logged Interop Calls</div>
+                        <small class="text-muted" style="font-size: 0.72rem;">Cross-department queries</small>
+                    </div>
+                    <div class="kpi-icon-wrap">
+                        <i class="fa-solid fa-network-wired"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-xl-3">
+                <div class="kpi-card kpi-pending">
+                    <div>
+                        <div class="kpi-val text-warning-emphasis">6 / 6</div>
+                        <div class="kpi-label">Gateways Connected</div>
+                        <small class="text-muted" style="font-size: 0.72rem;">UIDAI, DigiLocker, Parivahan</small>
+                    </div>
+                    <div class="kpi-icon-wrap">
+                        <i class="fa-solid fa-circle-nodes"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Connected Department Gateways Health Grid -->
+        <div class="gov-card p-4 mb-4">
+            <h5 class="fw-bold text-dark border-bottom pb-2 mb-3">
+                <i class="fa-solid fa-server text-primary me-2"></i> Departmental Gateway Health & Connectivity Status
+            </h5>
+            <div class="row g-3">
+                {% for gw in gateways %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="p-3 border rounded-3 bg-light">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-bold text-dark small text-truncate">{{ gw.name }}</span>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.68rem;">
+                                <i class="fa-solid fa-circle-dot me-1"></i> {{ gw.status }}
+                            </span>
+                        </div>
+                        <div class="text-muted small mb-2" style="font-size: 0.75rem;">{{ gw.dept }}</div>
+                        <div class="d-flex justify-content-between small text-secondary border-top pt-2" style="font-size: 0.75rem;">
+                            <span>Ping: <code class="text-dark">{{ gw.ping }}</code></span>
+                            <span>Uptime SLA: <strong class="text-success">{{ gw.uptime }}</strong></span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Live Interoperability Transaction Logs Register -->
+        <div class="gov-card">
+            <div class="gov-card-header">
+                <h6 class="gov-card-header-title">
+                    <i class="fa-solid fa-terminal text-muted"></i> Real-Time Interoperability Audit Log
+                </h6>
+                <span class="badge bg-light text-dark border">
+                    Audit Trail (Simulated Telemetry)
+                </span>
+            </div>
+            <div class="table-responsive">
+                <table class="gov-table small">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Source Gateway</th>
+                            <th>Target Department</th>
+                            <th>Action & Data Payload</th>
+                            <th>Latency</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                        <tr>
+                            <td class="font-monospace text-muted" style="font-size: 0.78rem;">
+                                {{ log.timestamp|date:"d M Y, h:i:s A" }}
+                            </td>
+                            <td class="fw-bold text-dark">
+                                {{ log.source_department }}
+                            </td>
+                            <td class="fw-semibold text-primary">
+                                {{ log.target_department }}
+                            </td>
+                            <td>
+                                <div><span class="badge bg-primary-subtle text-primary border">{{ log.get_action_type_display }}</span></div>
+                                <div class="text-secondary small mt-1" style="font-size: 0.78rem;">{{ log.details }}</div>
+                            </td>
+                            <td class="font-monospace text-dark fw-semibold">
+                                {{ log.latency_ms }} ms
+                            </td>
+                            <td>
+                                <span class="badge bg-success">
+                                    <i class="fa-solid fa-check me-1"></i> {{ log.status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">
+                                No interoperability logs recorded yet. Submit applications to view live transaction telemetry.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

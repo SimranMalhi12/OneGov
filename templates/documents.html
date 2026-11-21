@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Reusable Document Vault – OneGov Platform{% endblock %}
+
+{% block layout %}
+<div class="app-container">
+    {% include 'includes/sidebar_citizen.html' %}
+
+    <main class="app-main-content">
+        <!-- Header -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-3 border-bottom">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="badge bg-warning text-dark fw-bold" style="font-size: 0.7rem;">DIGILOCKER INTEGRATED</span>
+                    <span class="text-muted small">Central Document Repository</span>
+                </div>
+                <h2 class="fw-bold text-dark mb-0">Reusable Document Vault</h2>
+                <div class="small text-muted mt-1">
+                    Upload documents once. Reuse them across all government services without repeated scanning or paper submissions.
+                </div>
+            </div>
+            <a href="{% url 'document_upload' %}" class="btn btn-gov-primary btn-sm fw-bold">
+                <i class="fa-solid fa-cloud-arrow-up me-1"></i> Upload New Document
+            </a>
+        </div>
+
+        <!-- Document Repository Stats -->
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-md-3">
+                <div class="kpi-card kpi-info">
+                    <div>
+                        <div class="kpi-val text-primary">{{ total_count }}</div>
+                        <div class="kpi-label">Active Documents</div>
+                        <small class="text-muted" style="font-size: 0.72rem;">Stored in Vault</small>
+                    </div>
+                    <div class="kpi-icon-wrap">
+                        <i class="fa-solid fa-box-archive"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-md-3">
+                <div class="kpi-card kpi-approved">
+                    <div>
+                        <div class="kpi-val text-success">{{ reused_count }}</div>
+                        <div class="kpi-label">Total Times Reused</div>
+                        <small class="text-muted" style="font-size: 0.72rem;">Zero paper re-uploads</small>
+                    </div>
+                    <div class="kpi-icon-wrap">
+                        <i class="fa-solid fa-recycle"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-md-3">
+                <div class="kpi-card kpi-total">
+                    <div>
+                        <div class="kpi-val">{{ total_mb }} MB</div>
+                        <div class="kpi-label">Storage Utilized</div>
+                        <small class="text-muted" style="font-size: 0.72rem;">Encrypted SQLite storage</small>
+                    </div>
+                    <div class="kpi-icon-wrap">
+                        <i class="fa-solid fa-hard-drive"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-md-3">
+                <div class="kpi-card kpi-pending">
+                    <div>
+                        <div class="kpi-val text-warning-emphasis">100%</div>
+                        <div class="kpi-label">Integrity Verified</div>
+                        <small class="text-muted" style="font-size: 0.72rem;">SHA256 Checksummed</small>
+                    </div>
+                    <div class="kpi-icon-wrap">
+                        <i class="fa-solid fa-shield-check"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="gov-card p-3 mb-4 bg-white">
+            <div class="d-flex flex-wrap gap-1">
+                <a href="{% url 'document_list' %}" class="btn btn-sm {% if not selected_type %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                    All Documents
+                </a>
+                {% for dt_code, dt_name in doc_types %}
+                <a href="{% url 'document_list' %}?type={{ dt_code }}" class="btn btn-sm {% if selected_type == dt_code %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                    {{ dt_code }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Documents Grid -->
+        <div class="row g-4">
+            {% for doc in documents %}
+            <div class="col-md-6 col-lg-4">
+                <div class="gov-card h-100 p-4 d-flex flex-column">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="doc-icon {% if doc.is_pdf %}pdf{% endif %}">
+                            <i class="fa-solid {% if doc.is_pdf %}fa-file-pdf{% else %}fa-file-image{% endif %}"></i>
+                        </div>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.7rem;">
+                            <i class="fa-solid fa-circle-check me-1"></i> Verified Token
+                        </span>
+                    </div>
+
+                    <span class="badge bg-light text-dark border align-self-start mb-2" style="font-size: 0.72rem;">
+                        {{ doc.document_type }}
+                    </span>
+
+                    <h6 class="fw-bold text-dark mb-1 text-truncate" title="{{ doc.title }}">{{ doc.title }}</h6>
+                    
+                    <div class="small text-muted mb-2 font-monospace" style="font-size: 0.78rem;">
+                        ID: {{ doc.document_number|default:"N/A" }}
+                    </div>
+
+                    <div class="small text-secondary mb-3 flex-grow-1" style="font-size: 0.8rem;">
+                        <div><strong>Authority:</strong> {{ doc.issued_by|default:"Government Authority" }}</div>
+                        {% if doc.issue_date %}
+                        <div><strong>Issue Date:</strong> {{ doc.issue_date|date:"d M Y" }}</div>
+                        {% endif %}
+                        <div class="text-truncate"><strong>Checksum:</strong> <code class="text-muted">{{ doc.verification_hash }}</code></div>
+                    </div>
+
+                    <div class="p-2 rounded bg-light border mb-3 d-flex justify-content-between align-items-center small">
+                        <span class="text-muted">{{ doc.file_type }} • {{ doc.file_size_kb }} KB</span>
+                        <span class="badge bg-primary text-white">
+                            <i class="fa-solid fa-recycle me-1"></i> Reused {{ doc.reuse_count }}x
+                        </span>
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-between pt-2 border-top mt-auto">
+                        <a href="{% url 'document_download' doc.id %}" target="_blank" class="btn btn-sm btn-gov-primary">
+                            <i class="fa-solid fa-arrow-down-to-bracket me-1"></i> Download
+                        </a>
+                        <a href="{% url 'document_delete' doc.id %}" class="btn btn-sm btn-outline-danger" title="Delete Document">
+                            <i class="fa-solid fa-trash"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <div class="gov-card p-5">
+                    <i class="fa-solid fa-box-open fs-1 text-secondary mb-3 d-block"></i>
+                    <h5 class="fw-bold text-dark">No documents found</h5>
+                    <p class="small text-muted">Upload your Aadhaar card, marksheets, or certificates to start reusing them across government services.</p>
+                    <a href="{% url 'document_upload' %}" class="btn btn-sm btn-gov-primary mt-2">
+                        Upload First Document
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+</div>
+{% endblock %}

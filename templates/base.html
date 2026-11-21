@@ -1,0 +1,275 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}OneGov – Unified Government Services Integration Platform{% endblock %}</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts (Public Sans & JetBrains Mono) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Custom GovTech Stylesheet -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- Top Gov Bar -->
+    <div class="gov-header-bar py-1">
+        <div class="container-fluid px-4 d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-warning text-dark fw-bold" style="font-size: 0.68rem;">HACKATHON PROTOTYPE</span>
+                <span class="d-none d-md-inline text-light" style="font-size: 0.78rem;">
+                    Unified Interoperability & Citizen Service Delivery Grid | भारत सरकार
+                </span>
+            </div>
+            <div class="d-flex align-items-center gap-3" style="font-size: 0.78rem;">
+                <span class="text-light-50 d-none d-lg-inline">
+                    <i class="fa-solid fa-network-wired text-info me-1"></i> Central Gateway: <strong class="text-white">ONLINE (99.98%)</strong>
+                </span>
+                <a href="{% url 'track_application' %}" class="text-decoration-none">
+                    <i class="fa-solid fa-magnifying-glass me-1"></i> Quick Track
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navigation Bar -->
+    <nav class="navbar navbar-expand-lg gov-navbar sticky-top">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none" href="{% url 'landing' %}">
+                <div class="brand-emblem">
+                    <i class="fa-solid fa-landmark-dome"></i>
+                </div>
+                <div class="d-flex flex-column">
+                    <span class="brand-title">OneGov</span>
+                    <span class="brand-subtitle">Unified Public Services Integration</span>
+                </div>
+            </a>
+
+            <button class="navbar-toggler text-white border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+                <i class="fa-solid fa-bars fs-4"></i>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
+                    <li class="nav-item">
+                        <a class="nav-link text-white fw-medium px-3" href="{% url 'landing' %}">
+                            <i class="fa-solid fa-house me-1 text-info"></i> Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white fw-medium px-3" href="{% url 'services_list' %}">
+                            <i class="fa-solid fa-grid-2 me-1 text-info"></i> All Services
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white fw-medium px-3" href="{% url 'track_application' %}">
+                            <i class="fa-solid fa-route me-1 text-info"></i> Track Application
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle text-white fw-medium px-3" href="#" data-bs-toggle="dropdown">
+                            <i class="fa-solid fa-building-columns me-1 text-info"></i> Departments
+                        </a>
+                        <ul class="dropdown-menu shadow-sm border-0">
+                            {% for dept in all_departments %}
+                            <li>
+                                <a class="dropdown-item py-2" href="{% url 'department_detail' dept.code %}">
+                                    <i class="fa-solid {{ dept.icon }} text-primary me-2"></i> {{ dept.name }}
+                                </a>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </li>
+                </ul>
+
+                <div class="d-flex align-items-center gap-2">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'dashboard_router' %}" class="btn btn-outline-light btn-sm fw-semibold">
+                            <i class="fa-solid fa-gauge-high me-1"></i> Dashboard
+                        </a>
+
+                        <div class="dropdown">
+                            <button class="btn btn-primary btn-sm dropdown-toggle d-flex align-items-center gap-2" data-bs-toggle="dropdown">
+                                <i class="fa-solid fa-circle-user fs-6"></i>
+                                <span>{{ user.first_name|default:user.username }}</span>
+                                {% if is_admin_user %}
+                                <span class="badge bg-warning text-dark" style="font-size: 0.65rem;">ADMIN</span>
+                                {% else %}
+                                <span class="badge bg-success" style="font-size: 0.65rem;">CITIZEN</span>
+                                {% endif %}
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2">
+                                <li class="px-3 py-2 bg-light border-bottom">
+                                    <div class="fw-bold text-dark">{{ citizen_profile.display_name|default:user.username }}</div>
+                                    <small class="text-muted">{{ user.email|default:"No email set" }}</small>
+                                </li>
+                                {% if is_admin_user %}
+                                <li>
+                                    <a class="dropdown-item py-2" href="{% url 'admin_dashboard' %}">
+                                        <i class="fa-solid fa-user-shield text-primary me-2"></i> Admin Command Portal
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2" href="{% url 'interop_monitor' %}">
+                                        <i class="fa-solid fa-satellite-dish text-success me-2"></i> Interoperability Monitor
+                                    </a>
+                                </li>
+                                {% else %}
+                                <li>
+                                    <a class="dropdown-item py-2" href="{% url 'citizen_dashboard' %}">
+                                        <i class="fa-solid fa-id-card-clip text-primary me-2"></i> Citizen Dashboard
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2" href="{% url 'profile' %}">
+                                        <i class="fa-solid fa-fingerprint text-info me-2"></i> Single Citizen Profile
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2" href="{% url 'document_list' %}">
+                                        <i class="fa-solid fa-box-archive text-warning me-2"></i> Reusable Document Vault
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2" href="{% url 'my_applications' %}">
+                                        <i class="fa-solid fa-folder-open text-success me-2"></i> My Applications
+                                    </a>
+                                </li>
+                                {% endif %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item text-danger py-2" href="{% url 'logout' %}">
+                                        <i class="fa-solid fa-arrow-right-from-bracket me-2"></i> Secure Logout
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-outline-light btn-sm fw-semibold px-3">
+                            <i class="fa-solid fa-right-to-bracket me-1"></i> Sign In
+                        </a>
+                        <a href="{% url 'register' %}" class="btn btn-warning btn-sm fw-bold px-3">
+                            <i class="fa-solid fa-user-plus me-1"></i> Register Citizen
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Global Messages / Alerts -->
+    {% if messages %}
+    <div class="container-fluid px-4 pt-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm d-flex align-items-center gap-2" role="alert">
+            {% if message.tags == 'success' %}
+                <i class="fa-solid fa-circle-check fs-5 text-success"></i>
+            {% elif message.tags == 'error' or message.tags == 'danger' %}
+                <i class="fa-solid fa-triangle-exclamation fs-5 text-danger"></i>
+            {% elif message.tags == 'warning' %}
+                <i class="fa-solid fa-circle-exclamation fs-5 text-warning"></i>
+            {% else %}
+                <i class="fa-solid fa-circle-info fs-5 text-info"></i>
+            {% endif %}
+            <div class="flex-grow-1">{{ message }}</div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content Envelope -->
+    {% block layout %}
+    <div class="container-fluid px-4 py-4">
+        {% block content %}{% endblock %}
+    </div>
+    {% endblock %}
+
+    <!-- Footer -->
+    <footer class="gov-footer">
+        <div class="container-fluid px-4">
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <div class="brand-emblem" style="width: 32px; height: 32px; font-size: 1rem;">
+                            <i class="fa-solid fa-landmark-dome"></i>
+                        </div>
+                        <span class="fs-5 fw-bold text-white">OneGov Platform</span>
+                    </div>
+                    <p class="small text-secondary mb-3">
+                        A sovereign demonstration platform unifying disparate digital governance portals into a single, interoperable citizen service grid with zero-redundancy data sharing.
+                    </p>
+                    <div class="d-flex gap-2">
+                        <span class="badge bg-secondary">Django 4.2</span>
+                        <span class="badge bg-secondary">SQLite</span>
+                        <span class="badge bg-secondary">Bootstrap 5</span>
+                        <span class="badge bg-info text-dark">Stitch GovTech Design</span>
+                    </div>
+                </div>
+
+                <div class="col-lg-2 col-md-6">
+                    <h6 class="text-white text-uppercase fw-bold small mb-3">Integrated Depts</h6>
+                    <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
+                        <li><a href="{% url 'services_list' %}?dept=IDENTITY"><i class="fa-solid fa-angle-right me-1"></i> Identity Services</a></li>
+                        <li><a href="{% url 'services_list' %}?dept=EDUCATION"><i class="fa-solid fa-angle-right me-1"></i> Education Dept</a></li>
+                        <li><a href="{% url 'services_list' %}?dept=TRANSPORT"><i class="fa-solid fa-angle-right me-1"></i> Transport Dept</a></li>
+                        <li><a href="{% url 'services_list' %}?dept=REVENUE"><i class="fa-solid fa-angle-right me-1"></i> Revenue Dept</a></li>
+                        <li><a href="{% url 'services_list' %}?dept=HEALTH"><i class="fa-solid fa-angle-right me-1"></i> Health & ABHA</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="text-white text-uppercase fw-bold small mb-3">Platform Features</h6>
+                    <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
+                        <li><a href="{% url 'track_application' %}"><i class="fa-solid fa-angle-right me-1"></i> Unified Application Tracking</a></li>
+                        <li><a href="{% url 'services_list' %}"><i class="fa-solid fa-angle-right me-1"></i> Service Recommendation Engine</a></li>
+                        <li><a href="{% url 'profile' %}"><i class="fa-solid fa-angle-right me-1"></i> Centralized Citizen Identity</a></li>
+                        <li><a href="{% url 'document_list' %}"><i class="fa-solid fa-angle-right me-1"></i> Reusable Document Vault</a></li>
+                        <li><a href="{% url 'interop_monitor' %}"><i class="fa-solid fa-angle-right me-1"></i> Interoperability Telemetry</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <h6 class="text-white text-uppercase fw-bold small mb-3">Hackathon Demo Notice</h6>
+                    <p class="small text-secondary mb-2">
+                        <strong>Important:</strong> This working prototype demonstrates simulated government platform interoperability. Not officially connected to live NIC or UIDAI servers.
+                    </p>
+                    <div class="card bg-dark border-secondary p-2 small text-light">
+                        <div class="text-warning fw-bold mb-1"><i class="fa-solid fa-key me-1"></i> Pre-seeded Credentials:</div>
+                        <div>Citizen: <code>citizen</code> / <code>citizen123</code></div>
+                        <div>Admin: <code>admin</code> / <code>admin123</code></div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="border-secondary my-4">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center small text-secondary">
+                <div>
+                    &copy; 2026 OneGov Prototype. Built for Hackathon demonstration.
+                </div>
+                <div class="d-flex gap-3">
+                    <span>Privacy Policy (Simulated)</span>
+                    <span>Terms of Service</span>
+                    <span>Interoperability Standards Compliant</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

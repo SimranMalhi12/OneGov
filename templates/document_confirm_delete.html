@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Confirm Deletion – OneGov Document Vault{% endblock %}
+
+{% block content %}
+<div class="py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="gov-card p-4 text-center">
+                <div class="rounded-circle bg-danger-subtle text-danger mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px; font-size: 1.5rem;">
+                    <i class="fa-solid fa-trash-can"></i>
+                </div>
+                <h4 class="fw-bold text-dark mb-1">Delete Document?</h4>
+                <p class="small text-muted mb-4">
+                    Are you sure you want to remove <strong>{{ document.title }}</strong> from your reusable repository?
+                    {% if document.reuse_count > 0 %}
+                    <br><span class="text-warning-emphasis fw-bold">Note: This document has been cross-referenced {{ document.reuse_count }} time(s) across applications.</span>
+                    {% endif %}
+                </p>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-center gap-2">
+                        <a href="{% url 'document_list' %}" class="btn btn-gov-secondary px-4">Cancel</a>
+                        <button type="submit" class="btn btn-danger px-4 fw-bold">
+                            <i class="fa-solid fa-trash me-1"></i> Yes, Delete
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+<aside class="app-sidebar">
+    <div class="p-2 mb-3 bg-dark text-white rounded border border-secondary text-center">
+        <div class="rounded-circle bg-warning text-dark mx-auto mb-2 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px; font-size: 1.25rem;">
+            <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div class="fw-bold text-white text-truncate">{{ user.first_name|default:user.username }}</div>
+        <small class="text-warning-emphasis d-block" style="font-size: 0.72rem;">Nodal Administrator</small>
+        <span class="badge bg-danger mt-1" style="font-size: 0.68rem;">ADMIN ACCESS</span>
+    </div>
+
+    <div class="sidebar-section-title">Command Center</div>
+    <a href="{% url 'admin_dashboard' %}" class="sidebar-nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+        <i class="fa-solid fa-gauge-high"></i> Admin Dashboard
+    </a>
+    <a href="{% url 'interop_monitor' %}" class="sidebar-nav-link {% if request.resolver_match.url_name == 'interop_monitor' %}active{% endif %}">
+        <i class="fa-solid fa-satellite-dish"></i> Interoperability Monitor
+    </a>
+
+    <div class="sidebar-section-title mt-3">Citizen & Services Grid</div>
+    <a href="{% url 'services_list' %}" class="sidebar-nav-link">
+        <i class="fa-solid fa-grid-2"></i> All Services Catalog
+    </a>
+    <a href="{% url 'track_application' %}" class="sidebar-nav-link">
+        <i class="fa-solid fa-route"></i> Application Tracker
+    </a>
+
+    <div class="sidebar-section-title mt-3">Connected Departments</div>
+    {% for dept in all_departments %}
+    <a href="{% url 'admin_dashboard' %}?dept={{ dept.id }}" class="sidebar-nav-link" style="font-size: 0.85rem;">
+        <i class="fa-solid {{ dept.icon }}" style="color: {{ dept.badge_color }};"></i> {{ dept.name|truncatechars:22 }}
+    </a>
+    {% endfor %}
+
+    <div class="mt-auto pt-3 border-top">
+        <a href="{% url 'logout' %}" class="sidebar-nav-link text-danger">
+            <i class="fa-solid fa-arrow-right-from-bracket text-danger"></i> Sign Out
+        </a>
+    </div>
+</aside>

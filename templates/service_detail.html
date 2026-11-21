@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ service.name }} – OneGov Service Directory{% endblock %}
+
+{% block content %}
+<div class="py-2">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'landing' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'services_list' %}">Services</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'department_detail' service.department.code %}">{{ service.department.name }}</a></li>
+            <li class="breadcrumb-item active">{{ service.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="gov-card p-4 mb-4">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge" style="background-color: {{ service.department.badge_color }}; color: #ffffff;">
+                        {{ service.department.name }}
+                    </span>
+                    <span class="badge bg-light text-dark border">Service Code: {{ service.code }}</span>
+                </div>
+
+                <h2 class="fw-bold text-dark mb-3">{{ service.name }}</h2>
+                <p class="lead text-secondary mb-4" style="font-size: 1.1rem;">
+                    {{ service.short_description }}
+                </p>
+
+                <h5 class="fw-bold text-primary mb-2">Detailed Service Overview</h5>
+                <p class="text-secondary mb-4" style="line-height: 1.7;">
+                    {{ service.full_description }}
+                </p>
+
+                <h5 class="fw-bold text-primary mb-2">Eligibility Criteria</h5>
+                <div class="p-3 bg-light rounded-3 border mb-4 text-secondary small" style="line-height: 1.7;">
+                    <i class="fa-solid fa-circle-check text-success me-2"></i>
+                    {{ service.eligibility_criteria|default:"Open to all eligible residents of India holding a valid Aadhaar identification token." }}
+                </div>
+
+                <!-- Interoperability Highlight -->
+                <div class="interop-banner">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="interop-pill"><i class="fa-solid fa-bolt me-1"></i> Interoperable Integration</span>
+                        <strong class="text-primary small">Zero Duplicate Data Entry</strong>
+                    </div>
+                    <p class="small text-secondary mb-0">
+                        When applying for this service, OneGov automatically retrieves your verified demographics (Name, Aadhaar, DOB, Address, Income, Category) from your centralized citizen profile. If required documents are already deposited in your vault, they will be attached with zero re-scanning.
+                    </p>
+                </div>
+
+                <div class="d-flex align-items-center gap-3 mt-4">
+                    <a href="{% url 'apply_service' service.code %}" class="btn btn-gov-primary btn-lg fw-bold px-4">
+                        <i class="fa-solid fa-file-pen me-2"></i> Proceed to Application &rarr;
+                    </a>
+                    <a href="{% url 'services_list' %}" class="btn btn-gov-secondary btn-lg px-3">
+                        Back to Catalog
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Service Metrics Side Card -->
+            <div class="gov-card p-4 mb-4">
+                <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">Service Parameters</h6>
+
+                <div class="mb-3">
+                    <small class="text-muted d-block" style="font-size: 0.75rem;">DEPARTMENT</small>
+                    <span class="fw-semibold text-dark">{{ service.department.name }}</span>
+                </div>
+
+                <div class="mb-3">
+                    <small class="text-muted d-block" style="font-size: 0.75rem;">MINISTRY</small>
+                    <span class="small text-secondary">{{ service.department.ministry }}</span>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <div class="p-2 border rounded bg-light">
+                            <small class="text-muted d-block" style="font-size: 0.7rem;">SLA TURNAROUND</small>
+                            <strong class="text-primary fs-6">{{ service.sla_days }} Business Days</strong>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-2 border rounded bg-light">
+                            <small class="text-muted d-block" style="font-size: 0.7rem;">PROCESSING FEE</small>
+                            <strong class="text-success fs-6">
+                                {% if service.processing_fee == 0 %}Free{% else %}₹{{ service.processing_fee }}{% endif %}
+                            </strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <small class="text-muted d-block mb-1" style="font-size: 0.75rem;">MANDATORY DOCUMENTS</small>
+                    <ul class="list-unstyled small mb-0 d-flex flex-column gap-1">
+                        {% for doc in service.required_document_types %}
+                        <li class="d-flex align-items-center gap-2 text-dark">
+                            <i class="fa-solid fa-file-shield text-primary"></i> {{ doc }}
+                        </li>
+                        {% empty %}
+                        <li class="text-success"><i class="fa-solid fa-check me-1"></i> Completely paperless. No documents required.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Help & Security Box -->
+            <div class="card p-3 bg-light border text-muted small">
+                <div class="fw-bold text-dark mb-1"><i class="fa-solid fa-lock text-success me-1"></i> Official Digital Token</div>
+                All approvals on OneGov carry a digitally signed verification hash linked with the National Citizen Registry.
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

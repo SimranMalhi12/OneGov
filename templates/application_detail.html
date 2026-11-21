@@ -1,0 +1,285 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Application {{ application.application_id }} Dossier – OneGov{% endblock %}
+
+{% block content %}
+<div class="py-2">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'landing' %}">Home</a></li>
+            {% if is_admin %}
+            <li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}">Admin Dashboard</a></li>
+            {% else %}
+            <li class="breadcrumb-item"><a href="{% url 'my_applications' %}">My Applications</a></li>
+            {% endif %}
+            <li class="breadcrumb-item active">{{ application.application_id }}</li>
+        </ol>
+    </nav>
+
+    <!-- Top Action Bar -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge bg-light text-dark border">{{ application.department.name }}</span>
+                <span class="badge-status {{ application.status_badge_class }}">
+                    <i class="fa-solid {{ application.status_icon }}"></i> {{ application.get_status_display }}
+                </span>
+            </div>
+            <h3 class="fw-bold text-dark mb-0 font-monospace">{{ application.application_id }}</h3>
+            <span class="text-secondary small">{{ application.service.name }}</span>
+        </div>
+
+        <div class="d-flex gap-2 mt-3 mt-md-0">
+            <a href="{% url 'track_application_with_id' application.application_id %}" class="btn btn-outline-info btn-sm fw-semibold">
+                <i class="fa-solid fa-route me-1"></i> Public Tracking Timeline
+            </a>
+            {% if is_admin %}
+            <button type="button" class="btn btn-gov-primary btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#adminReviewModal">
+                <i class="fa-solid fa-stamp me-1"></i> Update Decision
+            </button>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Main Column: Dossier -->
+        <div class="col-lg-8">
+            <!-- SECTION 1: Verified Applicant Demographics -->
+            <div class="gov-card p-4 mb-4">
+                <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mb-3">
+                    <h5 class="fw-bold text-dark mb-0">
+                        <i class="fa-solid fa-id-card text-primary me-2"></i> Verified Citizen Demographics
+                    </h5>
+                    <span class="badge bg-success-subtle text-success border">
+                        <i class="fa-solid fa-bolt me-1"></i> {{ application.reused_fields_count }} Fields Reused
+                    </span>
+                </div>
+
+                <div class="row g-3 small">
+                    <div class="col-md-4">
+                        <small class="text-muted d-block">APPLICANT NAME</small>
+                        <strong class="text-dark">{{ application.applicant_data.common_demographics.full_name|default:application.citizen.username }}</strong>
+                    </div>
+
+                    <div class="col-md-4">
+                        <small class="text-muted d-block">AADHAAR IDENTIFIER</small>
+                        <strong class="text-dark font-monospace">{{ application.applicant_data.common_demographics.masked_aadhaar }}</strong>
+                    </div>
+
+                    <div class="col-md-4">
+                        <small class="text-muted d-block">CONTACT PHONE</small>
+                        <strong class="text-dark">{{ application.applicant_data.common_demographics.phone_number }}</strong>
+                    </div>
+
+                    <div class="col-md-4">
+                        <small class="text-muted d-block">DATE OF BIRTH</small>
+                        <strong class="text-dark">{{ application.applicant_data.common_demographics.date_of_birth }}</strong>
+                    </div>
+
+                    <div class="col-md-4">
+                        <small class="text-muted d-block">CATEGORY / CASTE</small>
+                        <strong class="text-dark">{{ application.applicant_data.common_demographics.category }}</strong>
+                    </div>
+
+                    <div class="col-md-4">
+                        <small class="text-muted d-block">ANNUAL FAMILY INCOME</small>
+                        <strong class="text-dark">₹{{ application.applicant_data.common_demographics.annual_income }}</strong>
+                    </div>
+
+                    <div class="col-12">
+                        <small class="text-muted d-block">RESIDENTIAL ADDRESS</small>
+                        <span class="text-secondary">{{ application.applicant_data.common_demographics.address_line }}, {{ application.applicant_data.common_demographics.district }}, {{ application.applicant_data.common_demographics.state }} - {{ application.applicant_data.common_demographics.pincode }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 2: Service-Specific Application Data -->
+            <div class="gov-card p-4 mb-4">
+                <h5 class="fw-bold text-dark border-bottom pb-2 mb-3">
+                    <i class="fa-solid fa-file-lines text-primary me-2"></i> Service-Specific Application Parameters
+                </h5>
+
+                <div class="row g-3 small">
+                    {% for key, val in application.applicant_data.service_specific.items %}
+                    <div class="col-md-6">
+                        <div class="p-2 border rounded bg-light">
+                            <small class="text-muted d-block text-uppercase" style="font-size: 0.7rem;">{{ key|cut:"_" }}</small>
+                            <strong class="text-dark">{{ val }}</strong>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12 text-muted">
+                        No additional service fields recorded.
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- SECTION 3: Attached Reusable Documents -->
+            <div class="gov-card p-4 mb-4">
+                <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mb-3">
+                    <h5 class="fw-bold text-dark mb-0">
+                        <i class="fa-solid fa-box-archive text-warning me-2"></i> Attached Documents ({{ application.documents.count }})
+                    </h5>
+                    <span class="badge bg-light text-dark border">DigiLocker Reusable Vault</span>
+                </div>
+
+                <div class="row g-3">
+                    {% for doc in application.documents.all %}
+                    <div class="col-md-6">
+                        <div class="doc-card">
+                            <div class="doc-icon {% if doc.is_pdf %}pdf{% endif %}">
+                                <i class="fa-solid {% if doc.is_pdf %}fa-file-pdf{% else %}fa-file-image{% endif %}"></i>
+                            </div>
+                            <div class="flex-grow-1 text-truncate">
+                                <strong class="d-block text-dark text-truncate small">{{ doc.title }}</strong>
+                                <small class="text-muted d-block" style="font-size: 0.72rem;">{{ doc.document_type }} • {{ doc.document_number|default:"Verified" }}</small>
+                                <span class="badge bg-success-subtle text-success" style="font-size: 0.65rem;">
+                                    <i class="fa-solid fa-recycle me-1"></i> Reused {{ doc.reuse_count }}x
+                                </span>
+                            </div>
+                            <a href="{% url 'document_download' doc.id %}" target="_blank" class="btn btn-sm btn-outline-primary py-1 px-2" title="View / Download">
+                                <i class="fa-solid fa-arrow-down-to-bracket"></i>
+                            </a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12 text-muted small">
+                        Zero external documents attached.
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- SECTION 4: Application Timeline History -->
+            <div class="gov-card p-4">
+                <h5 class="fw-bold text-dark border-bottom pb-2 mb-3">
+                    <i class="fa-solid fa-timeline text-primary me-2"></i> Status Journey & Officer Remarks
+                </h5>
+
+                <div class="timeline-container">
+                    {% for step in history %}
+                    <div class="timeline-step {% if step.status == 'APPROVED' %}completed{% elif step.status == 'REJECTED' %}rejected{% elif step.status == application.status %}active{% else %}completed{% endif %}">
+                        <div class="timeline-marker">
+                            <i class="fa-solid fa-check"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                <span class="fw-bold text-dark small">{{ step.stage_title }}</span>
+                                <span class="badge-status {{ step.status|lower }}">{{ step.get_status_display }}</span>
+                            </div>
+                            <p class="small text-secondary mb-1">{{ step.remarks }}</p>
+                            <small class="text-muted" style="font-size: 0.75rem;">
+                                {{ step.timestamp|date:"d M Y, h:i A" }}
+                                {% if step.updated_by %} • Updated by {{ step.updated_by.get_full_name|default:step.updated_by.username }}{% endif %}
+                            </small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Side Column: Summary & Interoperability -->
+        <div class="col-lg-4">
+            <div class="gov-card p-4 mb-4">
+                <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">Summary Dossier</h6>
+
+                <div class="mb-3">
+                    <small class="text-muted d-block" style="font-size: 0.72rem;">CURRENT STATUS</small>
+                    <span class="badge-status {{ application.status_badge_class }}">
+                        <i class="fa-solid {{ application.status_icon }}"></i> {{ application.get_status_display }}
+                    </span>
+                </div>
+
+                <div class="mb-3">
+                    <small class="text-muted d-block" style="font-size: 0.72rem;">SUBMITTED ON</small>
+                    <strong class="text-dark small">{{ application.submission_date|date:"d M Y, h:i A" }}</strong>
+                </div>
+
+                <div class="mb-3">
+                    <small class="text-muted d-block" style="font-size: 0.72rem;">DEPARTMENT SLA</small>
+                    <strong class="text-primary small">{{ application.service.sla_days }} Days</strong>
+                </div>
+
+                <div class="mb-3">
+                    <small class="text-muted d-block" style="font-size: 0.72rem;">ADMINISTRATIVE REMARKS</small>
+                    <div class="p-2 border rounded bg-light small text-secondary">
+                        {{ application.admin_remarks|default:"Queued for review." }}
+                    </div>
+                </div>
+
+                {% if is_admin %}
+                <button type="button" class="btn btn-gov-primary w-100 btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#adminReviewModal">
+                    <i class="fa-solid fa-stamp me-1"></i> Scrutinize Application
+                </button>
+                {% endif %}
+            </div>
+
+            <!-- Interoperability Audit Mini Card -->
+            <div class="gov-card p-4">
+                <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">
+                    <i class="fa-solid fa-satellite-dish text-info me-2"></i> Interoperability Logs
+                </h6>
+                <div class="d-flex flex-column gap-2 small">
+                    {% for log in interop_logs %}
+                    <div class="p-2 border rounded bg-light">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-semibold text-dark">{{ log.source_department }}</span>
+                            <span class="badge bg-success" style="font-size: 0.65rem;">{{ log.latency_ms }}ms</span>
+                        </div>
+                        <div class="text-muted" style="font-size: 0.75rem;">{{ log.get_action_type_display }}</div>
+                    </div>
+                    {% empty %}
+                    <div class="text-muted small">No interop calls recorded.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if is_admin %}
+<!-- Admin Review Modal -->
+<div class="modal fade" id="adminReviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title fw-bold text-dark fs-6">
+                    <i class="fa-solid fa-stamp text-primary me-2"></i> Update Application Status
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="{% url 'admin_review_application' application.application_id %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Select Decision Status <span class="text-danger">*</span></label>
+                        <select name="status" class="form-select" required>
+                            <option value="SUBMITTED" {% if application.status == 'SUBMITTED' %}selected{% endif %}>Submitted</option>
+                            <option value="UNDER_REVIEW" {% if application.status == 'UNDER_REVIEW' %}selected{% endif %}>Under Review (Scrutiny in progress)</option>
+                            <option value="APPROVED" {% if application.status == 'APPROVED' %}selected{% endif %}>Approved (Issue Digital Certificate)</option>
+                            <option value="REJECTED" {% if application.status == 'REJECTED' %}selected{% endif %}>Rejected (Non-compliant / Resubmission required)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Officer Remarks</label>
+                        <textarea name="admin_remarks" class="form-control" rows="3" placeholder="Enter remarks...">{{ application.admin_remarks }}</textarea>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-gov-primary btn-sm fw-bold">
+                        <i class="fa-solid fa-check me-1"></i> Save & Broadcast
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Track Application Status – OneGov Unified Services Integration Platform{% endblock %}
+
+{% block content %}
+<div class="py-2">
+    <!-- Header -->
+    <div class="text-center max-w-700 mx-auto mb-4">
+        <span class="badge bg-primary text-white fw-bold text-uppercase px-3 py-1 mb-2">Central Tracking Gateway</span>
+        <h2 class="fw-bold text-dark">Track Government Application</h2>
+        <p class="text-muted small">
+            Real-time status tracking across all integrated departments. Enter your unique Application Reference ID (e.g., <code>OG-2026-REV-88410</code>).
+        </p>
+    </div>
+
+    <!-- Tracking Search Form -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-md-8 col-lg-6">
+            <div class="gov-card p-3 shadow-sm bg-white">
+                <form method="get" action="{% url 'track_application' %}">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0">
+                            <i class="fa-solid fa-magnifying-glass text-primary"></i>
+                        </span>
+                        <input type="text" name="app_id" value="{{ search_id }}" class="form-control font-monospace border-start-0" placeholder="e.g. OG-2026-REV-88410" required>
+                        <button type="submit" class="btn btn-gov-primary px-4 fw-bold">
+                            Track Status
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="d-flex justify-content-center gap-2 mt-2 small text-muted">
+                <span>Sample demo tracking IDs:</span>
+                <a href="{% url 'track_application_with_id' 'OG-2026-REV-88410' %}" class="font-monospace text-decoration-none">OG-2026-REV-88410</a>
+                <span>•</span>
+                <a href="{% url 'track_application_with_id' 'OG-2026-EDU-88412' %}" class="font-monospace text-decoration-none">OG-2026-EDU-88412</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tracking Results Section -->
+    {% if application %}
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Application Status Overview Card -->
+            <div class="gov-card p-4 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-3 mb-3">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <span class="badge bg-light text-dark border">
+                                <i class="fa-solid fa-building-columns text-primary me-1"></i> {{ application.department.name }}
+                            </span>
+                            <span class="badge-status {{ application.status_badge_class }}">
+                                <i class="fa-solid {{ application.status_icon }}"></i> {{ application.get_status_display }}
+                            </span>
+                        </div>
+                        <h4 class="fw-bold text-dark mb-1">{{ application.service.name }}</h4>
+                        <div class="small text-muted">
+                            Applicant: <strong>{{ application.citizen.citizen_profile.display_name|default:application.citizen.username }}</strong>
+                            <span class="mx-2">•</span>
+                            Aadhaar UID: <span class="font-monospace">{{ application.citizen.citizen_profile.masked_aadhaar }}</span>
+                        </div>
+                    </div>
+
+                    <div class="text-md-end mt-3 mt-md-0">
+                        <small class="text-muted d-block" style="font-size: 0.72rem;">APPLICATION REFERENCE ID</small>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="fs-5 fw-bold font-monospace text-primary">{{ application.application_id }}</span>
+                            <button class="btn btn-sm btn-outline-secondary copy-trigger py-0 px-2" data-copy-text="{{ application.application_id }}" title="Copy ID">
+                                <i class="fa-solid fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-sm-6 col-md-3">
+                        <small class="text-muted d-block" style="font-size: 0.72rem;">SUBMISSION DATE</small>
+                        <strong class="text-dark">{{ application.submission_date|date:"d M Y, h:i A" }}</strong>
+                    </div>
+
+                    <div class="col-sm-6 col-md-3">
+                        <small class="text-muted d-block" style="font-size: 0.72rem;">SLA COMMITMENT</small>
+                        <strong class="text-primary">{{ application.service.sla_days }} Business Days</strong>
+                    </div>
+
+                    <div class="col-sm-6 col-md-3">
+                        <small class="text-muted d-block" style="font-size: 0.72rem;">REVIEWING AUTHORITY</small>
+                        <strong class="text-dark">{{ application.reviewed_by.get_full_name|default:"Department Nodal Desk" }}</strong>
+                    </div>
+
+                    <div class="col-sm-6 col-md-3">
+                        <small class="text-muted d-block" style="font-size: 0.72rem;">INTEROPERABILITY REDUCTION</small>
+                        <strong class="text-success"><i class="fa-solid fa-bolt me-1"></i> {{ application.reused_fields_count }} Shared Parameters</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visual Vertical Timeline (Innovation 5) -->
+            <div class="gov-card p-4 mb-4">
+                <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mb-4">
+                    <h5 class="fw-bold text-dark mb-0">
+                        <i class="fa-solid fa-timeline text-primary me-2"></i> Application Journey & Scrutiny Timeline
+                    </h5>
+                    <span class="badge bg-light text-dark border">
+                        Visual Timeline Audit
+                    </span>
+                </div>
+
+                <div class="timeline-container">
+                    {% for step in history %}
+                    <div class="timeline-step {% if step.status == 'APPROVED' %}completed{% elif step.status == 'REJECTED' %}rejected{% elif step.status == application.status %}active{% else %}completed{% endif %}">
+                        <div class="timeline-marker">
+                            {% if step.status == 'APPROVED' %}
+                                <i class="fa-solid fa-check"></i>
+                            {% elif step.status == 'REJECTED' %}
+                                <i class="fa-solid fa-xmark"></i>
+                            {% elif step.status == 'UNDER_REVIEW' %}
+                                <i class="fa-solid fa-hourglass-half"></i>
+                            {% else %}
+                                <i class="fa-solid fa-paper-plane"></i>
+                            {% endif %}
+                        </div>
+                        <div class="timeline-content">
+                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                <div class="timeline-title">
+                                    {{ step.stage_title|default:step.get_status_display }}
+                                </div>
+                                <span class="badge-status {{ step.status|lower }}">
+                                    {{ step.get_status_display }}
+                                </span>
+                            </div>
+                            <p class="small text-secondary mb-2">
+                                {{ step.remarks }}
+                            </p>
+                            <div class="timeline-meta d-flex gap-3">
+                                <span><i class="fa-solid fa-calendar me-1"></i> {{ step.timestamp|date:"d M Y, h:i A" }}</span>
+                                {% if step.updated_by %}
+                                <span><i class="fa-solid fa-user-check me-1"></i> By: {{ step.updated_by.get_full_name|default:step.updated_by.username }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="p-3 text-muted text-center">
+                        Timeline log in initialization phase.
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Interoperability API Audit Logs (Innovation 6) -->
+            {% if interop_logs %}
+            <div class="gov-card p-4 mb-4">
+                <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mb-3">
+                    <h6 class="fw-bold text-dark mb-0">
+                        <i class="fa-solid fa-network-wired text-info me-2"></i> Simulated Interoperability Telemetry for this Request
+                    </h6>
+                    <span class="badge bg-success-subtle text-success border">100% Data Exchange Success</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="gov-table small">
+                        <thead>
+                            <tr>
+                                <th>Source Gateway</th>
+                                <th>Target Department</th>
+                                <th>Exchange Action</th>
+                                <th>Latency</th>
+                                <th>Status</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in interop_logs %}
+                            <tr>
+                                <td class="fw-semibold text-dark">{{ log.source_department }}</td>
+                                <td>{{ log.target_department }}</td>
+                                <td><span class="badge bg-light text-primary border">{{ log.get_action_type_display }}</span></td>
+                                <td class="font-monospace text-muted">{{ log.latency_ms }} ms</td>
+                                <td><span class="badge bg-success">SUCCESS</span></td>
+                                <td class="text-secondary">{{ log.details }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Attached Documents Dossier -->
+            <div class="gov-card p-4">
+                <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">
+                    <i class="fa-solid fa-paperclip text-muted me-2"></i> Reusable Documents Attached to this Dossier
+                </h6>
+                <div class="row g-3">
+                    {% for doc in application.documents.all %}
+                    <div class="col-md-6">
+                        <div class="doc-card">
+                            <div class="doc-icon {% if doc.is_pdf %}pdf{% endif %}">
+                                <i class="fa-solid {% if doc.is_pdf %}fa-file-pdf{% else %}fa-file-image{% endif %}"></i>
+                            </div>
+                            <div class="flex-grow-1 text-truncate">
+                                <strong class="d-block text-dark text-truncate small">{{ doc.title }}</strong>
+                                <small class="text-muted d-block" style="font-size: 0.72rem;">{{ doc.document_type }} • {{ doc.document_number|default:"Verified" }}</small>
+                                <span class="badge bg-success-subtle text-success" style="font-size: 0.65rem;">
+                                    <i class="fa-solid fa-circle-check"></i> Reused {{ doc.reuse_count }}x
+                                </span>
+                            </div>
+                            <a href="{% url 'document_download' doc.id %}" target="_blank" class="btn btn-sm btn-outline-primary py-1 px-2">
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            </a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12 text-muted small">
+                        No supplementary documents attached.
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% elif search_id %}
+    <div class="row justify-content-center">
+        <div class="col-md-6 text-center py-4">
+            <div class="gov-card p-4">
+                <i class="fa-solid fa-triangle-exclamation text-warning fs-1 mb-2"></i>
+                <h5 class="fw-bold text-dark">Application Not Found</h5>
+                <p class="small text-muted">
+                    We could not find an application with reference ID <code>{{ search_id }}</code>.
+                    Please double-check the ID or sign in to view all your applications.
+                </p>
+                <a href="{% url 'my_applications' %}" class="btn btn-sm btn-gov-primary">
+                    View My Applications
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

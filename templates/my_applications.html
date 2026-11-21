@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Applications – OneGov Unified Services Integration Platform{% endblock %}
+
+{% block layout %}
+<div class="app-container">
+    {% include 'includes/sidebar_citizen.html' %}
+
+    <main class="app-main-content">
+        <!-- Header -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-3 border-bottom">
+            <div>
+                <h2 class="fw-bold text-dark mb-0">My Applications</h2>
+                <div class="small text-muted mt-1">Track and review all government service applications submitted through OneGov.</div>
+            </div>
+            <a href="{% url 'services_list' %}" class="btn btn-gov-primary btn-sm fw-bold">
+                <i class="fa-solid fa-plus me-1"></i> Apply for New Service
+            </a>
+        </div>
+
+        <!-- Filter & Search Bar -->
+        <div class="gov-card p-3 mb-4 bg-white">
+            <form method="get" class="row g-2 align-items-center">
+                <div class="col-md-5">
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                        <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search application ID, service name...">
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <select name="dept" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">All Departments</option>
+                        {% for dept in departments %}
+                        <option value="{{ dept.id }}" {% if selected_dept|stringformat:"s" == dept.id|stringformat:"s" %}selected{% endif %}>{{ dept.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">All Statuses</option>
+                        <option value="SUBMITTED" {% if selected_status == 'SUBMITTED' %}selected{% endif %}>Submitted</option>
+                        <option value="UNDER_REVIEW" {% if selected_status == 'UNDER_REVIEW' %}selected{% endif %}>Under Review</option>
+                        <option value="APPROVED" {% if selected_status == 'APPROVED' %}selected{% endif %}>Approved</option>
+                        <option value="REJECTED" {% if selected_status == 'REJECTED' %}selected{% endif %}>Rejected</option>
+                    </select>
+                </div>
+
+                <div class="col-md-1 d-flex">
+                    <button type="submit" class="btn btn-sm btn-gov-primary w-100">Go</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Applications Table -->
+        <div class="gov-card">
+            <div class="table-responsive">
+                <table class="gov-table">
+                    <thead>
+                        <tr>
+                            <th>Application ID</th>
+                            <th>Service & Department</th>
+                            <th>Submitted On</th>
+                            <th>Data Reused</th>
+                            <th>Current Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in applications %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'application_detail' app.application_id %}" class="fw-bold font-monospace text-primary text-decoration-none">
+                                    {{ app.application_id }}
+                                </a>
+                            </td>
+                            <td>
+                                <div class="fw-semibold text-dark">{{ app.service.name }}</div>
+                                <small class="text-muted">{{ app.department.name }}</small>
+                            </td>
+                            <td>
+                                <div class="small">{{ app.submission_date|date:"d M Y" }}</div>
+                                <small class="text-muted">{{ app.submission_date|time:"h:i A" }}</small>
+                            </td>
+                            <td>
+                                <span class="badge bg-primary-subtle text-primary border" style="font-size: 0.72rem;">
+                                    <i class="fa-solid fa-bolt me-1"></i> {{ app.reused_fields_count }} fields
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge-status {{ app.status_badge_class }}">
+                                    <i class="fa-solid {{ app.status_icon }}"></i> {{ app.get_status_display }}
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a href="{% url 'track_application_with_id' app.application_id %}" class="btn btn-sm btn-outline-info py-1 px-2" title="Track Journey">
+                                        <i class="fa-solid fa-route me-1"></i> Track
+                                    </a>
+                                    <a href="{% url 'application_detail' app.application_id %}" class="btn btn-sm btn-outline-primary py-1 px-2" title="View Full Dossier">
+                                        <i class="fa-solid fa-file-lines me-1"></i> Details
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="fa-solid fa-folder-open fs-2 d-block mb-2 text-secondary"></i>
+                                No applications found.
+                                <div class="mt-2">
+                                    <a href="{% url 'services_list' %}" class="btn btn-sm btn-gov-primary">
+                                        Browse Government Services
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

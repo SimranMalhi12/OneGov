@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ department.name }} – OneGov Department Directory{% endblock %}
+
+{% block content %}
+<div class="py-2">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'landing' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'services_list' %}">Departments</a></li>
+            <li class="breadcrumb-item active">{{ department.name }}</li>
+        </ol>
+    </nav>
+
+    <!-- Department Header -->
+    <div class="gov-card p-4 mb-4" style="border-left: 5px solid {{ department.badge_color }};">
+        <div class="d-flex align-items-center gap-3 mb-2">
+            <div class="kpi-icon-wrap" style="background-color: {{ department.badge_color }}15; color: {{ department.badge_color }};">
+                <i class="fa-solid {{ department.icon }}"></i>
+            </div>
+            <div>
+                <h2 class="fw-bold text-dark mb-0">{{ department.name }}</h2>
+                <div class="small text-muted">{{ department.ministry }}</div>
+            </div>
+        </div>
+        <p class="text-secondary mt-3 mb-3">
+            {{ department.description }}
+        </p>
+        <div class="d-flex flex-wrap gap-2 small">
+            <span class="badge bg-light text-dark border">
+                <i class="fa-solid fa-clock-rotate-left text-muted me-1"></i> Default SLA: {{ department.sla_days }} Days
+            </span>
+            <span class="badge bg-success-subtle text-success border border-success-subtle">
+                <i class="fa-solid fa-circle-dot me-1"></i> Simulated API Endpoint Active
+            </span>
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                <i class="fa-solid fa-layer-group me-1"></i> {{ services.count }} Public Services
+            </span>
+        </div>
+    </div>
+
+    <!-- Department Services List -->
+    <h4 class="fw-bold text-dark mb-3">Available Services Under This Department</h4>
+    <div class="row g-4">
+        {% for service in services %}
+        <div class="col-md-6">
+            <div class="gov-card p-4 h-100 d-flex flex-column">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="badge bg-light text-primary border font-monospace">{{ service.code }}</span>
+                    <span class="small text-muted">SLA: {{ service.sla_days }} Days</span>
+                </div>
+                <h5 class="fw-bold text-dark mb-2">{{ service.name }}</h5>
+                <p class="small text-secondary flex-grow-1">
+                    {{ service.short_description }}
+                </p>
+                <div class="d-flex align-items-center justify-content-between pt-3 border-top mt-auto">
+                    <span class="fw-bold text-dark small">
+                        {% if service.processing_fee == 0 %}
+                            <span class="text-success">Free</span>
+                        {% else %}
+                            ₹{{ service.processing_fee }}
+                        {% endif %}
+                    </span>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'service_detail' service.code %}" class="btn btn-sm btn-outline-secondary">Details</a>
+                        <a href="{% url 'apply_service' service.code %}" class="btn btn-sm btn-gov-primary">Apply Now</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

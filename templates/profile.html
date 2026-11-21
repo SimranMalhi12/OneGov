@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Centralized Citizen Profile – OneGov Platform{% endblock %}
+
+{% block layout %}
+<div class="app-container">
+    {% include 'includes/sidebar_citizen.html' %}
+
+    <main class="app-main-content">
+        <!-- Header -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-3 border-bottom">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="badge bg-primary text-white" style="font-size: 0.7rem;">SINGLE IDENTITY REPOSITORY</span>
+                    <span class="text-muted small">UIDAI & Interoperability Grid</span>
+                </div>
+                <h2 class="fw-bold text-dark mb-0">Centralized Citizen Profile</h2>
+                <div class="small text-muted mt-1">
+                    Your sovereign master profile. Information maintained here eliminates redundant form-filling across Education, Transport, Revenue, and Health.
+                </div>
+            </div>
+            <span class="badge bg-success-subtle text-success border border-success-subtle p-2">
+                <i class="fa-solid fa-shield-halved me-1"></i> DigiLocker Linked
+            </span>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left Column: Master Profile Form -->
+            <div class="col-lg-8">
+                <div class="gov-card p-4">
+                    <h5 class="fw-bold text-dark border-bottom pb-2 mb-3">
+                        <i class="fa-solid fa-user-pen text-primary me-2"></i> Master Demographic Details
+                    </h5>
+
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="{{ form.full_name.id_for_label }}">Full Name (as per Aadhaar)</label>
+                                {{ form.full_name }}
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="{{ form.aadhaar_number.id_for_label }}">Simulated Aadhaar Number</label>
+                                {{ form.aadhaar_number }}
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="{{ form.phone_number.id_for_label }}">Mobile Number</label>
+                                {{ form.phone_number }}
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label" for="{{ form.date_of_birth.id_for_label }}">Date of Birth</label>
+                                {{ form.date_of_birth }}
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label" for="{{ form.gender.id_for_label }}">Gender</label>
+                                {{ form.gender }}
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="{{ form.father_or_spouse_name.id_for_label }}">Father / Spouse Name</label>
+                                {{ form.father_or_spouse_name }}
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label" for="{{ form.category.id_for_label }}">Social Category / Quota</label>
+                                {{ form.category }}
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label" for="{{ form.address_line.id_for_label }}">Permanent Residential Address</label>
+                                {{ form.address_line }}
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label" for="{{ form.district.id_for_label }}">District</label>
+                                {{ form.district }}
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label" for="{{ form.state.id_for_label }}">State / Union Territory</label>
+                                {{ form.state }}
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label" for="{{ form.pincode.id_for_label }}">Pincode</label>
+                                {{ form.pincode }}
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label" for="{{ form.annual_income.id_for_label }}">Annual Family Income (₹)</label>
+                                {{ form.annual_income }}
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label" for="{{ form.education_level.id_for_label }}">Education Qualification</label>
+                                {{ form.education_level }}
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label" for="{{ form.occupation.id_for_label }}">Current Occupation</label>
+                                {{ form.occupation }}
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label" for="{{ form.institution_or_employer.id_for_label }}">Institution / College / Employer Name</label>
+                                {{ form.institution_or_employer }}
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-top d-flex justify-content-between align-items-center">
+                            <span class="small text-muted">
+                                <i class="fa-solid fa-lock text-success me-1"></i> Changes propagate in real time to all connected modules.
+                            </span>
+                            <button type="submit" class="btn btn-gov-primary px-4 fw-bold">
+                                <i class="fa-solid fa-floppy-disk me-2"></i> Save Central Profile
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Column: Digital ID Preview Card -->
+            <div class="col-lg-4">
+                <div class="gov-card p-4 mb-4 text-center" style="background: linear-gradient(135deg, #001f3f 0%, #003366 100%); color: #ffffff;">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge bg-warning text-dark fw-bold" style="font-size: 0.65rem;">ONEGOV DIGITAL PASS</span>
+                        <i class="fa-solid fa-wifi text-light-50"></i>
+                    </div>
+
+                    <div class="rounded-circle bg-white text-primary mx-auto mb-2 d-flex align-items-center justify-content-center shadow" style="width: 64px; height: 64px; font-size: 1.75rem;">
+                        <i class="fa-solid fa-user-check"></i>
+                    </div>
+
+                    <h5 class="fw-bold text-white mb-0">{{ profile.display_name }}</h5>
+                    <div class="text-light-50 small mb-3">{{ profile.occupation|default:"Citizen Resident" }}</div>
+
+                    <div class="p-2 rounded font-monospace fs-5 fw-bold mb-3" style="background: rgba(255, 255, 255, 0.1); letter-spacing: 2px;">
+                        {{ profile.masked_aadhaar }}
+                    </div>
+
+                    <div class="d-flex justify-content-around text-start small border-top border-secondary pt-3" style="font-size: 0.75rem;">
+                        <div>
+                            <span class="text-secondary d-block">CATEGORY</span>
+                            <strong>{{ profile.category }}</strong>
+                        </div>
+                        <div>
+                            <span class="text-secondary d-block">LOCATION</span>
+                            <strong>{{ profile.district|default:"Delhi" }}</strong>
+                        </div>
+                        <div>
+                            <span class="text-secondary d-block">STATUS</span>
+                            <strong class="text-success">Verified</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Completeness Metric Card -->
+                <div class="gov-card p-4">
+                    <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">Profile Completeness</h6>
+                    <div class="d-flex justify-content-between small fw-bold mb-1">
+                        <span>Data Completeness Score</span>
+                        <span>{{ profile.profile_completion }}%</span>
+                    </div>
+                    <div class="progress mb-3" style="height: 8px;">
+                        <div class="progress-bar {% if profile.profile_completion >= 80 %}bg-success{% else %}bg-warning{% endif %}" style="width: {{ profile.profile_completion }}%;"></div>
+                    </div>
+                    <p class="small text-muted mb-0">
+                        A complete profile unlocks 1-click scholarship applications and instant eligibility checks for health schemes.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

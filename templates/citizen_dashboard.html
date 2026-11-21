@@ -1,0 +1,304 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Citizen Dashboard – OneGov Unified Services Integration Platform{% endblock %}
+
+{% block layout %}
+<div class="app-container">
+    {% include 'includes/sidebar_citizen.html' %}
+
+    <main class="app-main-content">
+        <!-- Welcome Header -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-3 border-bottom">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="badge bg-primary text-white" style="font-size: 0.7rem;">CITIZEN COMMAND GRID</span>
+                    <span class="text-muted small">Session Active • National Services Grid</span>
+                </div>
+                <h2 class="fw-bold text-dark mb-0">Welcome, {{ profile.display_name|default:user.username }}</h2>
+                <div class="small text-muted mt-1">
+                    <i class="fa-solid fa-id-card text-primary me-1"></i> Aadhaar: <strong class="font-monospace text-dark">{{ profile.masked_aadhaar }}</strong>
+                    <span class="mx-2">•</span>
+                    <i class="fa-solid fa-location-dot text-danger me-1"></i> {{ profile.state|default:"Delhi" }}
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2 mt-3 mt-md-0">
+                <a href="{% url 'services_list' %}" class="btn btn-gov-primary shadow-sm">
+                    <i class="fa-solid fa-plus me-1"></i> Apply for Service
+                </a>
+                <a href="{% url 'document_upload' %}" class="btn btn-gov-secondary shadow-sm">
+                    <i class="fa-solid fa-upload me-1"></i> Upload Document
+                </a>
+            </div>
+        </div>
+
+        <!-- Profile Completeness & Interoperability Bar -->
+        <div class="gov-card p-3 mb-4 bg-white">
+            <div class="row align-items-center g-3">
+                <div class="col-lg-7">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small fw-bold text-dark">
+                            <i class="fa-solid fa-fingerprint text-primary me-1"></i> Single Citizen Profile Completeness
+                        </span>
+                        <span class="badge {% if profile.profile_completion >= 80 %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                            {{ profile.profile_completion }}% Complete
+                        </span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar {% if profile.profile_completion >= 80 %}bg-success{% else %}bg-warning{% endif %}" role="progressbar" style="width: {{ profile.profile_completion }}%;"></div>
+                    </div>
+                    <small class="text-muted mt-1 d-block" style="font-size: 0.78rem;">
+                        Verified profile data is shared across Education, Transport, Revenue, and Health modules to eliminate repeated form-filling.
+                    </small>
+                </div>
+                <div class="col-lg-5 text-lg-end">
+                    <a href="{% url 'profile' %}" class="btn btn-sm btn-outline-primary">
+                        <i class="fa-solid fa-user-pen me-1"></i> Manage Central Profile
+                    </a>
+                    <a href="{% url 'document_list' %}" class="btn btn-sm btn-outline-secondary ms-1">
+                        <i class="fa-solid fa-box-archive me-1"></i> {{ total_docs }} Reusable Docs
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI Statistic Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl-3">
+                <div class="kpi-card kpi-total">
+                    <div>
+                        <div class="kpi-val">{{ total_apps }}</div>
+                        <div class="kpi-label">Total Applications</div>
+                        <small class="text-muted" style="font-size: 0.75rem;">Across all departments</small>
+                    </div>
+                    <div class="kpi-icon-wrap">
+                        <i class="fa-solid fa-folder-closed"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-xl-3">
+                <div class="kpi-card kpi-pending">
+                    <div>
+                        <div class="kpi-val text-warning-emphasis">{{ pending_apps }}</div>
+                        <div class="kpi-label">Pending / In Review</div>
+                        <small class="text-muted" style="font-size: 0.75rem;">Department scrutiny</small>
+                    </div>
+                    <div class="kpi-icon-wrap">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-xl-3">
+                <div class="kpi-card kpi-approved">
+                    <div>
+                        <div class="kpi-val text-success">{{ approved_apps }}</div>
+                        <div class="kpi-label">Approved</div>
+                        <small class="text-muted" style="font-size: 0.75rem;">Digital token issued</small>
+                    </div>
+                    <div class="kpi-icon-wrap">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-xl-3">
+                <div class="kpi-card kpi-rejected">
+                    <div>
+                        <div class="kpi-val text-danger">{{ rejected_apps }}</div>
+                        <div class="kpi-label">Rejected</div>
+                        <small class="text-muted" style="font-size: 0.75rem;">Requires resubmission</small>
+                    </div>
+                    <div class="kpi-icon-wrap">
+                        <i class="fa-solid fa-circle-xmark"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Smart Recommendation Engine (Innovation 4) -->
+        {% if recommended_services %}
+        <div class="gov-card mb-4 border-primary-subtle" style="background: linear-gradient(180deg, #ffffff 0%, #f0f7ff 100%);">
+            <div class="gov-card-header bg-transparent">
+                <h6 class="gov-card-header-title text-primary">
+                    <i class="fa-solid fa-wand-magic-sparkles text-primary"></i> Smart Service Recommendations
+                </h6>
+                <span class="badge bg-primary text-white" style="font-size: 0.7rem;">
+                    AI Profile Matching Active
+                </span>
+            </div>
+            <div class="p-3">
+                <p class="small text-muted mb-3">
+                    Based on your citizen demographics (Income: ₹{{ profile.annual_income }}, Education: {{ profile.education_level|default:"General" }}, Category: {{ profile.category }}), the OneGov recommendation engine suggests:
+                </p>
+                <div class="row g-3">
+                    {% for item in recommended_services %}
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card h-100 p-3 shadow-none border bg-white rounded-3 d-flex flex-column">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="badge bg-light text-primary border" style="font-size: 0.7rem;">
+                                    {{ item.service.department.code }}
+                                </span>
+                                <span class="text-success small fw-semibold">
+                                    <i class="fa-solid fa-bolt"></i> Fast-Track
+                                </span>
+                            </div>
+                            <h6 class="fw-bold mb-1 text-dark" style="font-size: 0.92rem;">{{ item.service.name }}</h6>
+                            <div class="badge bg-info-subtle text-info-emphasis text-wrap text-start mb-2 py-1 px-2" style="font-size: 0.72rem;">
+                                <i class="fa-solid fa-tag me-1"></i> {{ item.reason }}
+                            </div>
+                            <div class="mt-auto pt-2">
+                                <a href="{% url 'apply_service' item.service.code %}" class="btn btn-sm btn-gov-primary w-100">
+                                    Apply Now &rarr;
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Two Column Content: Recent Activity + Reusable Vault -->
+        <div class="row g-4 mb-4">
+            <!-- Recent Applications Table -->
+            <div class="col-lg-8">
+                <div class="gov-card h-100">
+                    <div class="gov-card-header">
+                        <h6 class="gov-card-header-title">
+                            <i class="fa-solid fa-clock-rotate-left text-muted"></i> Recent Application Activity
+                        </h6>
+                        <a href="{% url 'my_applications' %}" class="small text-decoration-none fw-semibold">
+                            View All ({{ total_apps }}) &rarr;
+                        </a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="gov-table">
+                            <thead>
+                                <tr>
+                                    <th>Application ID</th>
+                                    <th>Service & Department</th>
+                                    <th>Submitted On</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for app in recent_apps %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'application_detail' app.application_id %}" class="fw-bold text-primary font-monospace text-decoration-none">
+                                            {{ app.application_id }}
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold text-dark">{{ app.service.name }}</div>
+                                        <small class="text-muted">{{ app.department.name }}</small>
+                                    </td>
+                                    <td>
+                                        <div class="small">{{ app.submission_date|date:"d M Y" }}</div>
+                                        <small class="text-muted">{{ app.submission_date|time:"h:i A" }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge-status {{ app.status_badge_class }}">
+                                            <i class="fa-solid {{ app.status_icon }}"></i> {{ app.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex gap-1">
+                                            <a href="{% url 'track_application_with_id' app.application_id %}" class="btn btn-sm btn-outline-info py-0 px-2" title="Track Timeline">
+                                                <i class="fa-solid fa-route"></i>
+                                            </a>
+                                            <a href="{% url 'application_detail' app.application_id %}" class="btn btn-sm btn-outline-primary py-0 px-2" title="View Dossier">
+                                                <i class="fa-solid fa-file-lines"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-4 text-muted">
+                                        <i class="fa-solid fa-folder-open fs-3 d-block mb-2 text-secondary"></i>
+                                        No applications submitted yet. Browse our services to submit your first request.
+                                        <div class="mt-2">
+                                            <a href="{% url 'services_list' %}" class="btn btn-sm btn-gov-primary">
+                                                Browse All Services
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reusable Document Vault Summary -->
+            <div class="col-lg-4">
+                <div class="gov-card h-100 d-flex flex-column">
+                    <div class="gov-card-header">
+                        <h6 class="gov-card-header-title">
+                            <i class="fa-solid fa-box-archive text-warning"></i> Reusable Document Vault
+                        </h6>
+                        <span class="badge bg-success-subtle text-success border">DigiLocker Linked</span>
+                    </div>
+                    <div class="p-3 flex-grow-1">
+                        <div class="p-3 bg-light rounded-3 mb-3 border">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="small text-muted fw-semibold">ACTIVE CREDENTIALS</span>
+                                <strong class="fs-4 text-primary">{{ total_docs }} Files</strong>
+                            </div>
+                            <div class="small text-success fw-semibold">
+                                <i class="fa-solid fa-recycle me-1"></i> Reused <strong>{{ reused_docs_count }} times</strong> across applications
+                            </div>
+                        </div>
+
+                        <p class="small text-muted mb-3">
+                            Documents deposited here are cryptographically verified and can be attached to new applications with a single click.
+                        </p>
+
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'document_list' %}" class="btn btn-sm btn-gov-secondary text-start d-flex justify-content-between align-items-center">
+                                <span><i class="fa-solid fa-folder-open me-2 text-primary"></i> Browse Repository</span>
+                                <i class="fa-solid fa-chevron-right text-muted" style="font-size: 0.75rem;"></i>
+                            </a>
+                            <a href="{% url 'document_upload' %}" class="btn btn-sm btn-outline-primary text-start d-flex justify-content-between align-items-center">
+                                <span><i class="fa-solid fa-cloud-arrow-up me-2 text-primary"></i> Upload New Document</span>
+                                <i class="fa-solid fa-plus text-muted" style="font-size: 0.75rem;"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="p-3 bg-light border-top text-center small text-muted">
+                        <i class="fa-solid fa-shield-check text-success me-1"></i> Tamper-proof SHA256 checksums
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Access to Government Departments -->
+        <div class="gov-card p-4">
+            <h6 class="fw-bold text-dark mb-3">
+                <i class="fa-solid fa-building-columns text-primary me-2"></i> Integrated Government Verticals
+            </h6>
+            <div class="row g-3">
+                {% for dept in departments %}
+                <div class="col-md-4 col-lg">
+                    <a href="{% url 'services_list' %}?dept={{ dept.code }}" class="text-decoration-none">
+                        <div class="p-3 border rounded-3 bg-white text-center h-100 hover-shadow transition">
+                            <div class="rounded-circle mx-auto mb-2 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px; background-color: {{ dept.badge_color }}15; color: {{ dept.badge_color }};">
+                                <i class="fa-solid {{ dept.icon }} fs-5"></i>
+                            </div>
+                            <div class="fw-bold text-dark small">{{ dept.name|truncatechars:18 }}</div>
+                            <small class="text-muted d-block" style="font-size: 0.75rem;">{{ dept.services.count }} Services</small>
+                        </div>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

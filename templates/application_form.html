@@ -1,0 +1,261 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Apply for {{ service.name }} – OneGov Unified Services Integration Platform{% endblock %}
+
+{% block content %}
+<div class="py-2">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'landing' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'services_list' %}">Services</a></li>
+            <li class="breadcrumb-item active">{{ service.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Interoperability Notification Banner -->
+            <div class="interop-banner mb-4">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="interop-pill">
+                            <i class="fa-solid fa-arrows-split-up-and-left me-1"></i> Interoperable Application Grid
+                        </span>
+                        <strong class="text-primary">Zero Redundancy Active</strong>
+                    </div>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">
+                        <i class="fa-solid fa-bolt me-1"></i> Smart Profile Sync
+                    </span>
+                </div>
+                <p class="small text-secondary mb-0">
+                    Applying for <strong>{{ service.name }}</strong> ({{ service.department.name }}). 
+                    Your personal demographics and previously deposited verified documents are automatically retrieved from the OneGov Centralized Data Grid. You do not need to re-enter common information.
+                </p>
+            </div>
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <!-- SECTION 1: Centralized Citizen Profile (Auto-Populated & Reusable) -->
+                <div class="gov-card p-4 mb-4">
+                    <div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-3">
+                        <div>
+                            <h5 class="fw-bold text-dark mb-0">
+                                <i class="fa-solid fa-id-card text-primary me-2"></i> Section 1: Centralized Citizen Profile
+                            </h5>
+                            <small class="text-success fw-semibold">
+                                <i class="fa-solid fa-circle-check me-1"></i> Auto-retrieved from Single Citizen Identity Grid
+                            </small>
+                        </div>
+                        <a href="{% url 'profile' %}" target="_blank" class="btn btn-sm btn-outline-secondary">
+                            <i class="fa-solid fa-pen-to-square me-1"></i> Edit Master Profile
+                        </a>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">Full Name (as on Aadhaar)</label>
+                            <input type="text" class="form-control" value="{{ demographics.full_name }}" readonly>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">Simulated Aadhaar ID</label>
+                            <input type="text" class="form-control font-monospace" value="{{ demographics.masked_aadhaar }}" readonly>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label text-muted small">Registered Mobile</label>
+                            <input type="text" class="form-control" value="{{ demographics.phone_number }}" readonly>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label text-muted small">Date of Birth</label>
+                            <input type="text" class="form-control" value="{{ demographics.date_of_birth }}" readonly>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label text-muted small">Gender</label>
+                            <input type="text" class="form-control" value="{{ demographics.gender|default:'Not Specified' }}" readonly>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label text-muted small">Category / Quota</label>
+                            <input type="text" class="form-control" value="{{ demographics.category }}" readonly>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label text-muted small">Annual Family Income</label>
+                            <input type="text" class="form-control" value="₹{{ demographics.annual_income }}" readonly>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small">Permanent Residential Address</label>
+                            <input type="text" class="form-control" value="{{ demographics.address_line }}" readonly>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label text-muted small">District & State</label>
+                            <input type="text" class="form-control" value="{{ demographics.district }}, {{ demographics.state }}" readonly>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label text-muted small">Pincode</label>
+                            <input type="text" class="form-control" value="{{ demographics.pincode }}" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 2: Service-Specific Requirements -->
+                <div class="gov-card p-4 mb-4">
+                    <div class="border-bottom pb-3 mb-3">
+                        <h5 class="fw-bold text-dark mb-0">
+                            <i class="fa-solid fa-list-check text-primary me-2"></i> Section 2: {{ service.name }} Details
+                        </h5>
+                        <small class="text-muted">Please provide service-specific parameters required by {{ service.department.name }}.</small>
+                    </div>
+
+                    {% if service.form_config %}
+                    <div class="row g-3">
+                        {% for field in service.form_config %}
+                        <div class="col-md-6">
+                            <label class="form-label" for="field_{{ field.name }}">
+                                {{ field.label }} {% if field.required %}<span class="text-danger">*</span>{% endif %}
+                            </label>
+
+                            {% if field.type == 'select' %}
+                                <select name="{{ field.name }}" id="field_{{ field.name }}" class="form-select" {% if field.required %}required{% endif %}>
+                                    <option value="">-- Select an option --</option>
+                                    {% for opt in field.options %}
+                                    <option value="{{ opt }}">{{ opt }}</option>
+                                    {% endfor %}
+                                </select>
+                            {% elif field.type == 'number' %}
+                                <input type="number" step="any" name="{{ field.name }}" id="field_{{ field.name }}" class="form-control" placeholder="{{ field.placeholder|default:'' }}" {% if field.required %}required{% endif %}>
+                            {% else %}
+                                <input type="text" name="{{ field.name }}" id="field_{{ field.name }}" class="form-control" placeholder="{{ field.placeholder|default:'' }}" {% if field.required %}required{% endif %}>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted small mb-0">
+                        No additional service fields required. All qualifying criteria are satisfied via your centralized citizen identity profile.
+                    </p>
+                    {% endif %}
+
+                    <div class="mt-3">
+                        <label class="form-label" for="id_remarks">Optional Applicant Declaration / Remarks</label>
+                        <textarea name="applicant_declaration_remarks" id="id_remarks" class="form-control" rows="2" placeholder="Any additional notes or statutory declarations for the reviewing officer..."></textarea>
+                    </div>
+                </div>
+
+                <!-- SECTION 3: Smart Document Reuse & DigiLocker Vault -->
+                <div class="gov-card p-4 mb-4">
+                    <div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-3">
+                        <div>
+                            <h5 class="fw-bold text-dark mb-0">
+                                <i class="fa-solid fa-box-archive text-warning me-2"></i> Section 3: Document Verification & Smart Reuse
+                            </h5>
+                            <small class="text-muted">Attached via OneGov Reusable DigiLocker Vault.</small>
+                        </div>
+                        <span class="badge bg-info-subtle text-info-emphasis border">Innovation: Smart Document Reuse</span>
+                    </div>
+
+                    <!-- Already Matched Reusable Documents -->
+                    {% if doc_reusability.matched_reusable %}
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-success small text-uppercase mb-2">
+                            <i class="fa-solid fa-circle-check me-1"></i> {{ doc_reusability.matched_reusable|length }} Reusable Document(s) Detected in Repository
+                        </h6>
+                        <p class="small text-muted mb-2">
+                            The following documents in your central vault fulfill this department's requirements. They will be cross-referenced without requiring new scans or re-uploads:
+                        </p>
+
+                        <div class="row g-3">
+                            {% for item in doc_reusability.matched_reusable %}
+                            <div class="col-md-6">
+                                <div class="doc-card border-success-subtle bg-success-subtle bg-opacity-10">
+                                    <div class="form-check m-0">
+                                        <input class="form-check-input" type="checkbox" name="selected_documents" value="{{ item.document.id }}" id="doc_{{ item.document.id }}" checked>
+                                    </div>
+                                    <div class="doc-icon {% if item.document.is_pdf %}pdf{% endif %}">
+                                        <i class="fa-solid {% if item.document.is_pdf %}fa-file-pdf{% else %}fa-file-image{% endif %}"></i>
+                                    </div>
+                                    <div class="flex-grow-1 text-truncate">
+                                        <label for="doc_{{ item.document.id }}" class="fw-bold text-dark d-block mb-0 text-truncate" style="cursor: pointer;">
+                                            {{ item.document.title }}
+                                        </label>
+                                        <small class="text-muted font-monospace d-block" style="font-size: 0.72rem;">
+                                            {{ item.document.document_number|default:"Verified Credential" }}
+                                        </small>
+                                        <span class="badge bg-success" style="font-size: 0.65rem;">
+                                            <i class="fa-solid fa-recycle me-1"></i> Reused {{ item.document.reuse_count }} times
+                                        </span>
+                                    </div>
+                                    <a href="{% url 'document_download' item.document.id %}" target="_blank" class="btn btn-sm btn-outline-secondary py-1 px-2" title="Preview Document">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </a>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Missing Documents (Need Fresh Upload) -->
+                    {% if doc_reusability.missing_docs %}
+                    <div class="mb-3">
+                        <h6 class="fw-bold text-warning-emphasis small text-uppercase mb-2">
+                            <i class="fa-solid fa-cloud-arrow-up me-1"></i> Missing Document Upload
+                        </h6>
+                        <p class="small text-muted mb-2">
+                            The following document is required for this specific service and is not yet in your vault. Upload it once here; it will automatically be stored in your reusable repository for all future services:
+                        </p>
+
+                        <div class="row g-3">
+                            {% for missing_type in doc_reusability.missing_docs %}
+                            <div class="col-md-6">
+                                <div class="p-3 border rounded-3 bg-light">
+                                    <label class="form-label fw-bold text-dark small mb-1">
+                                        Upload {{ missing_type }} <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="file" name="upload_{{ missing_type|slugify }}" class="form-control form-control-sm" accept=".pdf,.jpg,.jpeg,.png" required>
+                                    <div class="form-text" style="font-size: 0.72rem;">Accepted: PDF, JPG, PNG (Max 5MB). Will be saved to your reusable repository.</div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if not doc_reusability.matched_reusable and not doc_reusability.missing_docs %}
+                    <div class="p-3 bg-light rounded text-center text-muted small">
+                        <i class="fa-solid fa-circle-check text-success fs-5 d-block mb-1"></i>
+                        This service is completely paperless. No documents required.
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Final Consent & Submission -->
+                <div class="gov-card p-4 text-center">
+                    <div class="form-check d-inline-block text-start mb-3">
+                        <input class="form-check-input" type="checkbox" id="declarationConsent" required checked>
+                        <label class="form-check-label small text-muted" for="declarationConsent">
+                            I solemnly affirm that the demographic information pre-populated from my Central Citizen Profile and any attached credentials are true and correct. I authorize {{ service.department.name }} to authenticate these details via the OneGov Interoperability Grid.
+                        </label>
+                    </div>
+
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="{% url 'services_list' %}" class="btn btn-gov-secondary px-4">Cancel</a>
+                        <button type="submit" class="btn btn-gov-primary btn-lg px-5 fw-bold shadow">
+                            <i class="fa-solid fa-paper-plane me-2"></i> Submit Application to Central Registry
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

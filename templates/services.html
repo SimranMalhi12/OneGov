@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Government Services Directory – OneGov Platform{% endblock %}
+
+{% block content %}
+<div class="py-2">
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge bg-primary text-white" style="font-size: 0.7rem;">NATIONAL SERVICE DIRECTORY</span>
+                <span class="text-muted small">Central Integration Catalog</span>
+            </div>
+            <h2 class="fw-bold text-dark mb-0">Integrated Public Services</h2>
+            <p class="text-muted small mb-0">Apply for services across multiple government departments without navigating separate departmental websites.</p>
+        </div>
+        <div class="mt-3 mt-md-0">
+            <a href="{% url 'track_application' %}" class="btn btn-outline-primary btn-sm fw-semibold">
+                <i class="fa-solid fa-magnifying-glass me-1"></i> Track Existing Application
+            </a>
+        </div>
+    </div>
+
+    <!-- Department Filter Tabs & Search -->
+    <div class="gov-card p-3 mb-4 bg-white">
+        <form method="get" class="row g-3 align-items-center">
+            <div class="col-lg-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                    <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search services (e.g. Scholarship, Driving Licence, Income)...">
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="d-flex flex-wrap gap-1">
+                    <a href="{% url 'services_list' %}" class="btn btn-sm {% if not selected_code %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                        All ({{ services.count }})
+                    </a>
+                    {% for dept in departments %}
+                    <a href="{% url 'services_list' %}?dept={{ dept.code }}" class="btn btn-sm {% if selected_code == dept.code %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                        <i class="fa-solid {{ dept.icon }} me-1" style="font-size: 0.75rem;"></i> {{ dept.name|truncatechars:14 }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="col-lg-2 text-lg-end">
+                <button type="submit" class="btn btn-gov-primary btn-sm w-100">Search</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Services Grid -->
+    <div class="row g-4">
+        {% for service in services %}
+        <div class="col-md-6 col-lg-4">
+            <div class="gov-card gov-card-interactive h-100 p-4 d-flex flex-column">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="kpi-icon-wrap" style="background-color: {{ service.department.badge_color }}15; color: {{ service.department.badge_color }}; width: 42px; height: 42px; font-size: 1.15rem;">
+                        <i class="fa-solid {{ service.icon }}"></i>
+                    </div>
+                    <span class="badge bg-light text-dark border">
+                        <i class="fa-solid fa-clock-rotate-left me-1 text-muted"></i> SLA: {{ service.sla_days }} Days
+                    </span>
+                </div>
+
+                <div class="badge bg-light border text-start text-dark align-self-start mb-2" style="font-size: 0.72rem; color: {{ service.department.badge_color }} !important;">
+                    <i class="fa-solid {{ service.department.icon }} me-1"></i> {{ service.department.name }}
+                </div>
+
+                <h5 class="fw-bold text-dark mb-2" style="font-size: 1.05rem;">{{ service.name }}</h5>
+                <p class="small text-secondary mb-3 flex-grow-1">
+                    {{ service.short_description }}
+                </p>
+
+                <!-- Documents Required Tags -->
+                <div class="mb-3">
+                    <small class="text-muted d-block fw-bold mb-1" style="font-size: 0.7rem; text-transform: uppercase;">Documents Required:</small>
+                    <div class="d-flex flex-wrap gap-1">
+                        {% for doc in service.required_document_types %}
+                        <span class="badge bg-secondary-subtle text-secondary" style="font-size: 0.68rem;">
+                            <i class="fa-solid fa-file-shield me-1"></i> {{ doc }}
+                        </span>
+                        {% empty %}
+                        <span class="badge bg-success-subtle text-success" style="font-size: 0.68rem;">Zero Documents (Paperless)</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <hr class="my-3 border-light-subtle">
+
+                <div class="d-flex align-items-center justify-content-between mt-auto">
+                    <div>
+                        <small class="text-muted d-block" style="font-size: 0.7rem;">PROCESSING FEE</small>
+                        <span class="fw-bold text-dark" style="font-size: 0.95rem;">
+                            {% if service.processing_fee == 0 %}
+                                <span class="text-success">Free of Charge</span>
+                            {% else %}
+                                ₹{{ service.processing_fee }}
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'service_detail' service.code %}" class="btn btn-sm btn-outline-secondary">
+                            Details
+                        </a>
+                        <a href="{% url 'apply_service' service.code %}" class="btn btn-sm btn-gov-primary">
+                            Apply Now &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <div class="p-4 bg-white rounded border">
+                <i class="fa-solid fa-magnifying-glass fs-1 text-muted mb-3 d-block"></i>
+                <h5 class="fw-bold text-dark">No services found</h5>
+                <p class="text-muted small">No services matched your query. Try clearing the filter or searching for another service.</p>
+                <a href="{% url 'services_list' %}" class="btn btn-sm btn-gov-primary mt-2">View All Services</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
