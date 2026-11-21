@@ -176,16 +176,52 @@ def run_tests():
     assert income_app.application_id in track_resp2.content.decode('utf-8')
     print("  -> Both applications successfully tracked with timeline histories.")
 
+    
     # STEP 8: Log in as Administrator
     print("\n[Step 8] Logging in as administrator 'admin'...")
+
+    # Ensure admin account exists for automated testing
+    admin_user, created = User.objects.get_or_create(
+        username='admin',
+        defaults={
+            'email': 'admin@onegov.gov.in',
+            'first_name': 'Nodal',
+            'last_name': 'Administrator',
+            'is_staff': True,
+            'is_superuser': True,
+        }
+    )
+
+    admin_user.set_password('admin123')
+    admin_user.is_staff = True
+    admin_user.is_superuser = True
+    admin_user.save()
+
+    # Ensure admin profile exists
+    admin_profile, _ = CitizenProfile.objects.get_or_create(
+        user=admin_user,
+        defaults={
+            'role': 'ADMIN',
+            'full_name': 'Nodal Administrator'
+        }
+    )
+
+    admin_profile.role = 'ADMIN'
+    admin_profile.save()
+
+    # Login as admin
     client.logout()
+
     admin_login = client.post('/login/', {
         'username': 'admin',
         'password': 'admin123'
     }, follow=True)
+
     assert admin_login.status_code == 200
+
     admin_user = User.objects.get(username='admin')
     print("  -> Administrator logged in.")
+
 
     # STEP 9: Approve one application and Reject another
     print("\n[Step 9] Scrutinizing applications: Approving scholarship, Rejecting income certificate...")
