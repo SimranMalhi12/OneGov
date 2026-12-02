@@ -40,8 +40,10 @@
                     </button>
                 </form>
 
-                <div class="mt-4 pt-3 border-top text-center small text-muted">
-                    New citizen to OneGov? <a href="{% url 'register' %}" class="fw-semibold text-primary">Register Here</a>
+                <div class="mt-4 pt-3 border-top text-center small text-muted d-flex flex-column gap-2">
+                    <div>New citizen to OneGov? <a href="{% url 'register' %}" class="fw-semibold text-primary">Register Here</a></div>
+                    <div>Government official? <a href="{% url 'admin_login' %}" class="fw-semibold text-secondary text-decoration-underline">Administration Sign In</a></div>
+                    <div>Central authority? <a href="{% url 'superadmin_login' %}" class="fw-semibold text-dark text-decoration-underline">SuperAdmin Sign In</a></div>
                 </div>
             </div>
 

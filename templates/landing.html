@@ -9,10 +9,6 @@
     <div class="container py-4">
         <div class="row align-items-center g-5">
             <div class="col-lg-7">
-                <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3" style="background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2);">
-                    <i class="fa-solid fa-bolt text-warning"></i>
-                    <span class="small fw-semibold text-light">Next-Gen Citizen-Centric Interoperability</span>
-                </div>
                 <h1 class="display-4 fw-extrabold text-white mb-3" style="letter-spacing: -0.03em; line-height: 1.15;">
                     One Portal. <br><span class="text-info">Every Government Service.</span> Zero Redundancy.
                 </h1>
@@ -39,18 +35,6 @@
                     <a href="{% url 'track_application' %}" class="btn btn-link text-white text-decoration-none d-flex align-items-center">
                         <i class="fa-solid fa-magnifying-glass me-2"></i> Track Any Application &rarr;
                     </a>
-                </div>
-
-                <!-- Live Prototype Credentials Quick-Pill -->
-                <div class="p-3 rounded-3" style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.15);">
-                    <div class="small fw-bold text-warning mb-1">
-                        <i class="fa-solid fa-terminal me-1"></i> Quick Demo Access (Pre-Configured Accounts):
-                    </div>
-                    <div class="d-flex flex-wrap gap-3 small">
-                        <span>Citizen: <strong class="text-white">citizen</strong> / <code class="text-info">citizen123</code></span>
-                        <span class="text-secondary">|</span>
-                        <span>Administrator: <strong class="text-white">admin</strong> / <code class="text-info">admin123</code></span>
-                    </div>
                 </div>
             </div>
 
@@ -297,9 +281,9 @@
         <p class="lead text-light-50 max-w-700 mx-auto mb-4" style="color: #cbd5e1;">
             Sign in as a citizen to test smart document reuse and automatic profile population, or log in as an administrator to scrutinize and approve applications.
         </p>
-        <div class="d-flex justify-content-center gap-3">
+        <div class="d-flex flex-wrap justify-content-center gap-3">
             <a href="{% url 'login' %}" class="btn btn-warning btn-lg fw-bold px-4">
-                <i class="fa-solid fa-right-to-bracket me-2"></i> Sign In to Demo
+                <i class="fa-solid fa-right-to-bracket me-2"></i> Sign In
             </a>
             <a href="{% url 'register' %}" class="btn btn-outline-light btn-lg px-4">
                 <i class="fa-solid fa-user-plus me-2"></i> Register New Citizen

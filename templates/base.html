@@ -21,26 +21,6 @@
 </head>
 <body>
 
-    <!-- Top Gov Bar -->
-    <div class="gov-header-bar py-1">
-        <div class="container-fluid px-4 d-flex justify-content-between align-items-center">
-            <div class="d-flex align-items-center gap-2">
-                <span class="badge bg-warning text-dark fw-bold" style="font-size: 0.68rem;">HACKATHON PROTOTYPE</span>
-                <span class="d-none d-md-inline text-light" style="font-size: 0.78rem;">
-                    Unified Interoperability & Citizen Service Delivery Grid | भारत सरकार
-                </span>
-            </div>
-            <div class="d-flex align-items-center gap-3" style="font-size: 0.78rem;">
-                <span class="text-light-50 d-none d-lg-inline">
-                    <i class="fa-solid fa-network-wired text-info me-1"></i> Central Gateway: <strong class="text-white">ONLINE (99.98%)</strong>
-                </span>
-                <a href="{% url 'track_application' %}" class="text-decoration-none">
-                    <i class="fa-solid fa-magnifying-glass me-1"></i> Quick Track
-                </a>
-            </div>
-        </div>
-    </div>
-
     <!-- Main Navigation Bar -->
     <nav class="navbar navbar-expand-lg gov-navbar sticky-top">
         <div class="container-fluid px-4">
@@ -101,7 +81,9 @@
                             <button class="btn btn-primary btn-sm dropdown-toggle d-flex align-items-center gap-2" data-bs-toggle="dropdown">
                                 <i class="fa-solid fa-circle-user fs-6"></i>
                                 <span>{{ user.first_name|default:user.username }}</span>
-                                {% if is_admin_user %}
+                                {% if is_superadmin_user %}
+                                <span class="badge text-white" style="font-size: 0.65rem; background-color: #7c3aed;">SUPERADMIN</span>
+                                {% elif is_admin_user %}
                                 <span class="badge bg-warning text-dark" style="font-size: 0.65rem;">ADMIN</span>
                                 {% else %}
                                 <span class="badge bg-success" style="font-size: 0.65rem;">CITIZEN</span>
@@ -112,7 +94,23 @@
                                     <div class="fw-bold text-dark">{{ citizen_profile.display_name|default:user.username }}</div>
                                     <small class="text-muted">{{ user.email|default:"No email set" }}</small>
                                 </li>
-                                {% if is_admin_user %}
+                                {% if is_superadmin_user %}
+                                <li>
+                                    <a class="dropdown-item py-2" href="{% url 'superadmin_dashboard' %}">
+                                        <i class="fa-solid fa-crown text-warning me-2"></i> SuperAdmin Verification Console
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2" href="{% url 'admin_dashboard' %}">
+                                        <i class="fa-solid fa-user-shield text-primary me-2"></i> Admin Command Portal
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2" href="{% url 'interop_monitor' %}">
+                                        <i class="fa-solid fa-satellite-dish text-success me-2"></i> Interoperability Monitor
+                                    </a>
+                                </li>
+                                {% elif is_admin_user %}
                                 <li>
                                     <a class="dropdown-item py-2" href="{% url 'admin_dashboard' %}">
                                         <i class="fa-solid fa-user-shield text-primary me-2"></i> Admin Command Portal
@@ -154,12 +152,42 @@
                             </ul>
                         </div>
                     {% else %}
-                        <a href="{% url 'login' %}" class="btn btn-outline-light btn-sm fw-semibold px-3">
-                            <i class="fa-solid fa-right-to-bracket me-1"></i> Sign In
-                        </a>
-                        <a href="{% url 'register' %}" class="btn btn-warning btn-sm fw-bold px-3">
-                            <i class="fa-solid fa-user-plus me-1"></i> Register Citizen
-                        </a>
+                        <div class="dropdown">
+                            <button class="btn btn-light btn-sm dropdown-toggle fw-semibold px-3 text-dark" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fa-solid fa-right-to-bracket me-1"></i> Sign In
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2 p-1" style="min-width: 265px;">
+                                <li>
+                                    <a class="dropdown-item rounded py-2 d-flex align-items-center gap-3" href="{% url 'login' %}">
+                                        <i class="fa-solid fa-user text-primary fs-5"></i>
+                                        <div>
+                                            <div class="fw-bold text-dark small">Citizen Sign In</div>
+                                            <div class="text-muted" style="font-size: 0.72rem;">Services &amp; application tracking</div>
+                                        </div>
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider my-1"></li>
+                                <li>
+                                    <a class="dropdown-item rounded py-2 d-flex align-items-center gap-3" href="{% url 'admin_login' %}">
+                                        <i class="fa-solid fa-user-shield text-warning-emphasis fs-5"></i>
+                                        <div>
+                                            <div class="fw-bold text-dark small">Administration Sign In</div>
+                                            <div class="text-muted" style="font-size: 0.72rem;">Official officer &amp; scrutiny portal</div>
+                                        </div>
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider my-1"></li>
+                                <li>
+                                    <a class="dropdown-item rounded py-2 d-flex align-items-center gap-3" href="{% url 'superadmin_login' %}">
+                                        <i class="fa-solid fa-crown fs-5" style="color: #6d28d9;"></i>
+                                        <div>
+                                            <div class="fw-bold text-dark small">SuperAdmin Sign In</div>
+                                            <div class="text-muted" style="font-size: 0.72rem;">Verify &amp; manage administration</div>
+                                        </div>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
                     {% endif %}
                 </div>
             </div>
@@ -239,15 +267,10 @@
                 </div>
 
                 <div class="col-lg-3 col-md-6">
-                    <h6 class="text-white text-uppercase fw-bold small mb-3">Hackathon Demo Notice</h6>
-                    <p class="small text-secondary mb-2">
+                    <h6 class="text-white text-uppercase fw-bold small mb-3">Platform Notice</h6>
+                    <p class="small text-secondary mb-0">
                         <strong>Important:</strong> This working prototype demonstrates simulated government platform interoperability. Not officially connected to live NIC or UIDAI servers.
                     </p>
-                    <div class="card bg-dark border-secondary p-2 small text-light">
-                        <div class="text-warning fw-bold mb-1"><i class="fa-solid fa-key me-1"></i> Pre-seeded Credentials:</div>
-                        <div>Citizen: <code>citizen</code> / <code>citizen123</code></div>
-                        <div>Admin: <code>admin</code> / <code>admin123</code></div>
-                    </div>
                 </div>
             </div>
 

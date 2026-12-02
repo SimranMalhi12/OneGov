@@ -1,0 +1,41 @@
+<aside class="app-sidebar">
+    <div class="p-2 mb-3 bg-dark text-white rounded border border-secondary text-center">
+        <div class="rounded-circle mx-auto mb-2 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px; font-size: 1.25rem; background: linear-gradient(135deg, #7c3aed 0%, #4338ca 100%); color: #ffffff;">
+            <i class="fa-solid fa-crown"></i>
+        </div>
+        <div class="fw-bold text-white text-truncate">{{ user.username }}</div>
+        <small class="text-info d-block" style="font-size: 0.72rem;">Central SuperAdmin Authority</small>
+        <span class="badge mt-1" style="font-size: 0.68rem; background-color: #7c3aed;">SUPERADMIN</span>
+    </div>
+
+    <div class="sidebar-section-title">Admin Governance</div>
+    <a href="{% url 'superadmin_dashboard' %}" class="sidebar-nav-link {% if request.resolver_match.url_name == 'superadmin_dashboard' and not selected_status %}active{% endif %}">
+        <i class="fa-solid fa-users-gear"></i> All Admin Officers
+    </a>
+    <a href="{% url 'superadmin_dashboard' %}?status=PENDING" class="sidebar-nav-link {% if selected_status == 'PENDING' %}active{% endif %}">
+        <i class="fa-solid fa-hourglass-half text-warning"></i> Pending Verification
+        {% if pending_admin_verifications_count %}
+        <span class="badge bg-warning text-dark ms-auto">{{ pending_admin_verifications_count }}</span>
+        {% endif %}
+    </a>
+    <a href="{% url 'superadmin_dashboard' %}?status=VERIFIED" class="sidebar-nav-link {% if selected_status == 'VERIFIED' %}active{% endif %}">
+        <i class="fa-solid fa-circle-check text-success"></i> Verified Admins
+    </a>
+    <a href="{% url 'superadmin_dashboard' %}?status=REJECTED" class="sidebar-nav-link {% if selected_status == 'REJECTED' %}active{% endif %}">
+        <i class="fa-solid fa-circle-xmark text-danger"></i> Rejected Admins
+    </a>
+
+    <div class="sidebar-section-title mt-3">Platform Oversight</div>
+    <a href="{% url 'admin_dashboard' %}" class="sidebar-nav-link">
+        <i class="fa-solid fa-gauge-high"></i> Application Scrutiny Portal
+    </a>
+    <a href="{% url 'interop_monitor' %}" class="sidebar-nav-link">
+        <i class="fa-solid fa-satellite-dish"></i> Interoperability Monitor
+    </a>
+
+    <div class="mt-auto pt-3 border-top">
+        <a href="{% url 'logout' %}" class="sidebar-nav-link text-danger">
+            <i class="fa-solid fa-arrow-right-from-bracket text-danger"></i> Sign Out
+        </a>
+    </div>
+</aside>

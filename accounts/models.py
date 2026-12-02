@@ -8,6 +8,7 @@ class CitizenProfile(models.Model):
     ROLE_CHOICES = [
         ('CITIZEN', 'Citizen'),
         ('ADMIN', 'Administrator'),
+        ('SUPERADMIN', 'SuperAdmin'),
     ]
 
     GENDER_CHOICES = [
@@ -57,8 +58,19 @@ class CitizenProfile(models.Model):
         return f"{self.user.username} ({self.get_role_display()})"
 
     @property
+    def is_superadmin(self):
+        return self.role == 'SUPERADMIN'
+
+    @property
     def is_admin(self):
-        return self.role == 'ADMIN' or self.user.is_staff or self.user.is_superuser
+        if self.is_superadmin or self.user.is_superuser:
+            return True
+        if self.role == 'ADMIN':
+            admin_profile = getattr(self.user, 'admin_profile', None)
+            if admin_profile is not None:
+                return admin_profile.verification_status == 'VERIFIED'
+            return True
+        return self.user.is_staff
 
     @property
     def masked_aadhaar(self):
@@ -92,6 +104,49 @@ class CitizenProfile(models.Model):
     @property
     def is_complete(self):
         return self.profile_completion >= 80
+
+
+class AdminProfile(models.Model):
+    VERIFICATION_STATUS_CHOICES = [
+        ('PENDING', 'Pending Verification'),
+        ('VERIFIED', 'Verified'),
+        ('REJECTED', 'Rejected'),
+    ]
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='admin_profile')
+    full_name = models.CharField(max_length=150)
+    official_email = models.EmailField()
+    phone_number = models.CharField(max_length=15)
+    employee_id = models.CharField(max_length=60, unique=True, help_text="Government Employee / Dept ID")
+    department_name = models.CharField(max_length=150)
+    designation = models.CharField(max_length=150)
+    id_card_photo = models.FileField(upload_to='admin_id_cards/')
+    verification_status = models.CharField(
+        max_length=20,
+        choices=VERIFICATION_STATUS_CHOICES,
+        default='PENDING'
+    )
+    verification_remarks = models.TextField(blank=True)
+    verified_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='approved_admins'
+    )
+    verified_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.full_name} ({self.employee_id}) - {self.get_verification_status_display()}"
+
+    @property
+    def is_verified(self):
+        return self.verification_status == 'VERIFIED'
 
 
 @receiver(post_save, sender=User)

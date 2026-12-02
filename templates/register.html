@@ -67,7 +67,7 @@
                             {% endif %}
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-md-12">
                             <label class="form-label" for="{{ form.aadhaar_number.id_for_label }}">
                                 Aadhaar Number (12 Digits) <span class="text-danger">*</span>
                             </label>
@@ -75,17 +75,6 @@
                             <div class="form-text" style="font-size: 0.75rem;">Simulated 12-digit UID for demonstration.</div>
                             {% if form.aadhaar_number.errors %}
                             <div class="text-danger small mt-1">{{ form.aadhaar_number.errors.0 }}</div>
-                            {% endif %}
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label" for="{{ form.role.id_for_label }}">
-                                Account Role <span class="text-danger">*</span>
-                            </label>
-                            {{ form.role }}
-                            <div class="form-text" style="font-size: 0.75rem;">Select Citizen or Admin for testing.</div>
-                            {% if form.role.errors %}
-                            <div class="text-danger small mt-1">{{ form.role.errors.0 }}</div>
                             {% endif %}
                         </div>
 
@@ -122,8 +111,9 @@
                     </button>
                 </form>
 
-                <div class="mt-4 pt-3 border-top text-center small text-muted">
-                    Already registered? <a href="{% url 'login' %}" class="fw-semibold text-primary">Sign In to OneGov</a>
+                <div class="mt-4 pt-3 border-top text-center small text-muted d-flex flex-column gap-2">
+                    <div>Already registered? <a href="{% url 'login' %}" class="fw-semibold text-primary">Sign In to OneGov</a></div>
+                    <div>Government official? <a href="{% url 'admin_register' %}" class="fw-semibold text-secondary text-decoration-underline">Administration Registration</a></div>
                 </div>
             </div>
         </div>

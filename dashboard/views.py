@@ -1,8 +1,12 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
+from django.contrib import messages
 from django.db.models import Count, Q
-from accounts.decorators import citizen_required, admin_required
+from django.http import FileResponse, Http404
+from django.utils import timezone
+from accounts.decorators import citizen_required, admin_required, superadmin_required
+from accounts.models import AdminProfile
 from departments.models import Department, GovernmentService
 from applications.models import Application, InteroperabilityLog
 from documents.models import Document
@@ -185,3 +189,113 @@ def interop_monitor_view(request):
         'success_rate': success_rate,
         'gateways': gateways,
     })
+
+
+@superadmin_required
+def superadmin_dashboard_view(request):
+    all_admins = AdminProfile.objects.select_related('user', 'verified_by').all()
+
+    total_admins = all_admins.count()
+    pending_admins = all_admins.filter(verification_status='PENDING').count()
+    verified_admins = all_admins.filter(verification_status='VERIFIED').count()
+    rejected_admins = all_admins.filter(verification_status='REJECTED').count()
+
+    selected_status = request.GET.get('status', '').strip()
+    search_q = request.GET.get('q', '').strip()
+
+    filtered_admins = all_admins
+    if selected_status in dict(AdminProfile.VERIFICATION_STATUS_CHOICES):
+        filtered_admins = filtered_admins.filter(verification_status=selected_status)
+    if search_q:
+        filtered_admins = filtered_admins.filter(
+            Q(full_name__icontains=search_q) |
+            Q(user__username__icontains=search_q) |
+            Q(employee_id__icontains=search_q) |
+            Q(department_name__icontains=search_q) |
+            Q(designation__icontains=search_q) |
+            Q(official_email__icontains=search_q)
+        )
+
+    return render(request, 'superadmin_dashboard.html', {
+        'admins': filtered_admins,
+        'total_admins': total_admins,
+        'pending_admins': pending_admins,
+        'verified_admins': verified_admins,
+        'rejected_admins': rejected_admins,
+        'selected_status': selected_status,
+        'search_q': search_q,
+    })
+
+
+@superadmin_required
+def superadmin_verify_admin_view(request, admin_id):
+    admin_profile = get_object_or_404(AdminProfile.objects.select_related('user'), id=admin_id)
+
+    if request.method == 'POST':
+        action = request.POST.get('action', '').strip()
+        remarks = request.POST.get('remarks', '').strip()
+
+        if action not in dict(AdminProfile.VERIFICATION_STATUS_CHOICES):
+            messages.error(request, "Invalid verification action selected.")
+            return redirect('superadmin_dashboard')
+
+        admin_profile.verification_status = action
+        admin_profile.verification_remarks = remarks
+
+        if action == 'VERIFIED':
+            admin_profile.verified_by = request.user
+            admin_profile.verified_at = timezone.now()
+            admin_profile.user.is_staff = True
+            admin_profile.user.is_active = True
+            admin_profile.user.save()
+            messages.success(
+                request,
+                f"Administrator '{admin_profile.full_name}' ({admin_profile.employee_id}) has been VERIFIED and can now sign in to the Administration Portal."
+            )
+        elif action == 'REJECTED':
+            admin_profile.verified_by = request.user
+            admin_profile.verified_at = timezone.now()
+            admin_profile.user.is_staff = False
+            admin_profile.user.save()
+            messages.warning(
+                request,
+                f"Administrator '{admin_profile.full_name}' ({admin_profile.employee_id}) has been REJECTED."
+            )
+        else:
+            admin_profile.verified_by = None
+            admin_profile.verified_at = None
+            admin_profile.user.is_staff = False
+            admin_profile.user.save()
+            messages.info(
+                request,
+                f"Administrator '{admin_profile.full_name}' has been moved back to Pending Verification."
+            )
+
+        admin_profile.save()
+
+    next_url = request.POST.get('next')
+    if next_url:
+        return redirect(next_url)
+    return redirect('superadmin_dashboard')
+
+
+@superadmin_required
+def superadmin_delete_admin_view(request, admin_id):
+    admin_profile = get_object_or_404(AdminProfile.objects.select_related('user'), id=admin_id)
+    if request.method == 'POST':
+        full_name = admin_profile.full_name
+        emp_id = admin_profile.employee_id
+        if admin_profile.id_card_photo:
+            admin_profile.id_card_photo.delete(save=False)
+        admin_user = admin_profile.user
+        admin_user.delete()
+        messages.success(request, f"Administration account '{full_name}' ({emp_id}) has been removed.")
+    return redirect('superadmin_dashboard')
+
+
+@superadmin_required
+def superadmin_view_id_card(request, admin_id):
+    admin_profile = get_object_or_404(AdminProfile, id=admin_id)
+    if not admin_profile.id_card_photo:
+        raise Http404("Government ID card image not found.")
+    return FileResponse(admin_profile.id_card_photo.open('rb'))

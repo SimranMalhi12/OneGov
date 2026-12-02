@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.http import HttpResponseForbidden, FileResponse, Http404
 from .models import Document
 from .forms import DocumentUploadForm
+from accounts.decorators import is_verified_admin_user
 
 
 @login_required
@@ -65,8 +66,7 @@ def document_delete_view(request, doc_id):
 def document_download_view(request, doc_id):
     document = get_object_or_404(Document, id=doc_id)
     # Check permissions: citizen himself or an administrator
-    profile = getattr(request.user, 'citizen_profile', None)
-    is_admin = (profile and profile.role == 'ADMIN') or request.user.is_staff or request.user.is_superuser
+    is_admin = is_verified_admin_user(request.user)
     if document.citizen != request.user and not is_admin:
         return HttpResponseForbidden("Unauthorized to view or download this document.")
 

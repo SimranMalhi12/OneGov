@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}SuperAdmin Sign In – OneGov Central Authority{% endblock %}
+
+{% block layout %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="gov-card shadow-sm p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <div class="d-inline-flex align-items-center gap-2 mb-3">
+                        <div class="brand-emblem" style="width: 46px; height: 46px; font-size: 1.35rem; background: linear-gradient(135deg, #7c3aed 0%, #312e81 100%);">
+                            <i class="fa-solid fa-crown"></i>
+                        </div>
+                        <span class="badge rounded-pill px-3 py-2 fw-bold text-uppercase" style="background-color: #ede9fe; color: #5b21b6; font-size: 0.72rem; letter-spacing: 0.04em;">
+                            <i class="fa-solid fa-lock me-1"></i> SuperAdmin Authority
+                        </span>
+                    </div>
+                    <h3 class="fw-bold text-primary mb-1">SuperAdmin Sign In</h3>
+                    <p class="small text-muted mb-0">Verify Administration Officers &amp; Manage Portal Access</p>
+                </div>
+
+                <div class="alert alert-light border small text-muted mb-4">
+                    <i class="fa-solid fa-circle-info text-primary me-1"></i>
+                    SuperAdmin access uses a single fixed authority ID and password to review, verify, or reject Administration Officer registrations.
+                </div>
+
+                <form method="post" action="{% url 'superadmin_login' %}">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label" for="id_superadmin_username">
+                            <i class="fa-solid fa-id-badge text-muted me-1"></i> SuperAdmin ID <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" name="username" id="id_superadmin_username" class="form-control" placeholder="Enter fixed SuperAdmin ID" required autofocus>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label" for="id_superadmin_password">
+                            <i class="fa-solid fa-key text-muted me-1"></i> SuperAdmin Password <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <input type="password" name="password" id="id_superadmin_password" class="form-control" placeholder="Enter fixed SuperAdmin password" required>
+                            <button class="btn btn-outline-secondary toggle-password" type="button" data-target="id_superadmin_password" aria-label="Toggle password visibility">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-gov-primary w-100 py-2 fw-bold">
+                        <i class="fa-solid fa-shield-halved me-2"></i> Sign In as SuperAdmin
+                    </button>
+                </form>
+
+                <div class="mt-4 pt-3 border-top text-center small text-muted d-flex flex-column gap-2">
+                    <div>
+                        Department Nodal Officer?
+                        <a href="{% url 'admin_login' %}" class="fw-semibold text-primary">Administration Sign In</a>
+                    </div>
+                    <div>
+                        Looking for citizen services?
+                        <a href="{% url 'login' %}" class="fw-semibold text-secondary text-decoration-underline">Citizen Sign In</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.toggle-password').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const input = document.getElementById(this.getAttribute('data-target'));
+            if (!input) return;
+            const icon = this.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

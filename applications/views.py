@@ -7,7 +7,7 @@ from departments.models import GovernmentService, Department
 from documents.models import Document
 from .models import Application, ApplicationStatusHistory, InteroperabilityLog
 from .services import InteroperabilityService
-from accounts.decorators import admin_required
+from accounts.decorators import admin_required, is_verified_admin_user
 
 
 @login_required
@@ -105,8 +105,7 @@ def application_detail_view(request, application_id):
         application_id=application_id
     )
 
-    profile = getattr(request.user, 'citizen_profile', None)
-    is_admin = (profile and profile.role == 'ADMIN') or request.user.is_staff or request.user.is_superuser
+    is_admin = is_verified_admin_user(request.user)
 
     # Security check: only the applicant citizen or an administrator can view
     if application.citizen != request.user and not is_admin:

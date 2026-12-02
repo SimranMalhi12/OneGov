@@ -1,0 +1,240 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Administration Registration – OneGov Platform{% endblock %}
+
+{% block layout %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9 col-xl-8">
+            <div class="gov-card shadow-sm p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <div class="d-inline-flex align-items-center gap-2 mb-3">
+                        <div class="brand-emblem" style="width: 46px; height: 46px; font-size: 1.35rem; background: linear-gradient(135deg, #1d4ed8 0%, #003366 100%);">
+                            <i class="fa-solid fa-user-shield"></i>
+                        </div>
+                        <span class="badge rounded-pill px-3 py-2 fw-bold text-uppercase" style="background-color: #fef3c7; color: #92400e; font-size: 0.72rem; letter-spacing: 0.04em;">
+                            <i class="fa-solid fa-id-badge me-1"></i> Official Administration Onboarding
+                        </span>
+                    </div>
+                    <h2 class="fw-bold text-primary mb-1">Administration Registration</h2>
+                    <p class="small text-muted mb-0">Submit official department credentials &amp; Government ID for authorization</p>
+                </div>
+
+                <!-- Mandatory Verification Banner -->
+                <div class="alert alert-info border-info-subtle d-flex align-items-start gap-3 mb-4 small" role="alert" style="background-color: #e0f7fa; color: #084c61;">
+                    <i class="fa-solid fa-circle-info fs-5 mt-1 text-info-emphasis"></i>
+                    <div>
+                        <strong>Mandatory Government ID Verification:</strong> Administration access will <strong>NOT</strong> be granted immediately upon registration. Your account will remain in <strong>Pending Verification</strong> status until the SuperAdmin verifies your uploaded Government ID card and approves your credentials.
+                    </div>
+                </div>
+
+                {% if form.errors %}
+                <div class="alert alert-danger alert-dismissible fade show small" role="alert">
+                    <i class="fa-solid fa-triangle-exclamation me-1"></i> Please resolve the highlighted errors below before submitting.
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endif %}
+
+                <form method="post" action="{% url 'admin_register' %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.full_name.id_for_label }}">
+                                Full Name <span class="text-danger">*</span>
+                            </label>
+                            {{ form.full_name }}
+                            {% if form.full_name.errors %}
+                            <div class="text-danger small mt-1">{{ form.full_name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.official_email.id_for_label }}">
+                                Official Email Address <span class="text-danger">*</span>
+                            </label>
+                            {{ form.official_email }}
+                            {% if form.official_email.errors %}
+                            <div class="text-danger small mt-1">{{ form.official_email.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.phone_number.id_for_label }}">
+                                Mobile Number <span class="text-danger">*</span>
+                            </label>
+                            {{ form.phone_number }}
+                            <div class="form-text" style="font-size: 0.75rem;">10-digit Indian mobile number (starting 6–9).</div>
+                            {% if form.phone_number.errors %}
+                            <div class="text-danger small mt-1">{{ form.phone_number.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.username.id_for_label }}">
+                                Username <span class="text-danger">*</span>
+                            </label>
+                            {{ form.username }}
+                            <div class="form-text" style="font-size: 0.75rem;">4–30 chars, start with letter (letters, digits, ., -, _).</div>
+                            {% if form.username.errors %}
+                            <div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="{{ form.employee_id.id_for_label }}">
+                                Government Employee / Dept ID <span class="text-danger">*</span>
+                            </label>
+                            {{ form.employee_id }}
+                            {% if form.employee_id.errors %}
+                            <div class="text-danger small mt-1">{{ form.employee_id.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="{{ form.department_name.id_for_label }}">
+                                Department Name <span class="text-danger">*</span>
+                            </label>
+                            {{ form.department_name }}
+                            {% if form.department_name.errors %}
+                            <div class="text-danger small mt-1">{{ form.department_name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="{{ form.designation.id_for_label }}">
+                                Designation / Position <span class="text-danger">*</span>
+                            </label>
+                            {{ form.designation }}
+                            {% if form.designation.errors %}
+                            <div class="text-danger small mt-1">{{ form.designation.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label" for="{{ form.id_card_photo.id_for_label }}">
+                                Government ID Card Photo <span class="text-danger">*</span>
+                            </label>
+                            {{ form.id_card_photo }}
+                            <div class="form-text" style="font-size: 0.75rem;">
+                                Upload a clear photo or scan of your official Government ID Card (JPG, JPEG, PNG only, max 5 MB). Stored privately and never exposed publicly.
+                            </div>
+                            {% if form.id_card_photo.errors %}
+                            <div class="text-danger small mt-1">{{ form.id_card_photo.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.password.id_for_label }}">
+                                Password <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                {{ form.password }}
+                                <button class="btn btn-outline-secondary toggle-password" type="button" data-target="id_admin_password" aria-label="Toggle password visibility">
+                                    <i class="fa-regular fa-eye"></i>
+                                </button>
+                            </div>
+                            {% if form.password.errors %}
+                            <div class="text-danger small mt-1">{{ form.password.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="{{ form.confirm_password.id_for_label }}">
+                                Confirm Password <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                {{ form.confirm_password }}
+                                <button class="btn btn-outline-secondary toggle-password" type="button" data-target="id_admin_confirm_password" aria-label="Toggle confirm password visibility">
+                                    <i class="fa-regular fa-eye"></i>
+                                </button>
+                            </div>
+                            {% if form.confirm_password.errors %}
+                            <div class="text-danger small mt-1">{{ form.confirm_password.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Live Password Strength Criteria -->
+                    <div class="p-2 px-3 mb-3 rounded border bg-light d-flex flex-wrap gap-3 small text-muted" id="pwCriteria" style="font-size: 0.76rem;">
+                        <span id="crit-len"><i class="fa-regular fa-circle me-1"></i> 8+ Characters</span>
+                        <span id="crit-upper"><i class="fa-regular fa-circle me-1"></i> Uppercase (A-Z)</span>
+                        <span id="crit-lower"><i class="fa-regular fa-circle me-1"></i> Lowercase (a-z)</span>
+                        <span id="crit-num"><i class="fa-regular fa-circle me-1"></i> Number (0-9)</span>
+                        <span id="crit-sym"><i class="fa-regular fa-circle me-1"></i> Special Char (!@#$...)</span>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        {{ form.certify }}
+                        <label class="form-check-label small text-muted" for="adminCertifyCheck">
+                            I certify that I am an authorized government official and that my uploaded Government ID Card is authentic. I understand that administrative privileges will remain inactive until verified.
+                        </label>
+                        {% if form.certify.errors %}
+                        <div class="text-danger small mt-1">{{ form.certify.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-gov-primary w-100 py-2 fw-bold">
+                        Submit Administration Registration for Verification
+                    </button>
+                </form>
+
+                <div class="mt-4 pt-3 border-top text-center small text-muted">
+                    Already verified as administration? <a href="{% url 'admin_login' %}" class="fw-semibold text-primary">Sign In to Administration Portal</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.toggle-password').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const input = document.getElementById(this.getAttribute('data-target'));
+            if (!input) return;
+            const icon = this.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        });
+    });
+
+    const pwInput = document.getElementById('id_admin_password');
+    if (pwInput) {
+        const updateRule = function (id, ok) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const icon = el.querySelector('i');
+            if (ok) {
+                el.classList.remove('text-muted');
+                el.classList.add('text-success', 'fw-semibold');
+                icon.className = 'fa-solid fa-circle-check me-1';
+            } else {
+                el.classList.remove('text-success', 'fw-semibold');
+                el.classList.add('text-muted');
+                icon.className = 'fa-regular fa-circle me-1';
+            }
+        };
+
+        pwInput.addEventListener('input', function () {
+            const val = pwInput.value || '';
+            updateRule('crit-len', val.length >= 8);
+            updateRule('crit-upper', /[A-Z]/.test(val));
+            updateRule('crit-lower', /[a-z]/.test(val));
+            updateRule('crit-num', /\d/.test(val));
+            updateRule('crit-sym', /[^A-Za-z0-9]/.test(val));
+        });
+    }
+});
+</script>
+{% endblock %}

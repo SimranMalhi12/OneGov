@@ -104,6 +104,10 @@ LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'dashboard_router'
 LOGOUT_REDIRECT_URL = 'landing'
 
+# Fixed SuperAdmin Credentials (Handles and verifies Administration accounts)
+SUPERADMIN_USERNAME = os.environ.get('ONEGOV_SUPERADMIN_USERNAME', 'superadmin')
+SUPERADMIN_PASSWORD = os.environ.get('ONEGOV_SUPERADMIN_PASSWORD', 'SuperAdmin@2026')
+
 # Session-backed messages
 MESSAGE_STORAGE = 'django.contrib.messages.storage.session.SessionStorage'
 
